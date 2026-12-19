@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+<div th:fragment="navbar">
+
+    <style>
+        :root {
+            --coklat: #8b4a2f;
+            --coklat-tua: #3a241c;
+            --emas: #c99532;
+            --cream: #fff7ea;
+            --cream-2: #f5e7d2;
+            --teks: #2a1d18;
+            --muted: #746157;
+            --line: #e6d0b7;
+            --shadow: 0 18px 45px rgba(67, 43, 25, .12);
+        }
+
+        .lok-navbar {
+            background: rgba(255, 247, 234, .96);
+            border-bottom: 1px solid var(--line);
+            box-shadow: 0 8px 24px rgba(67, 43, 25, .08);
+            padding: 14px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .lok-navbar-inner {
+            width: min(1180px, calc(100% - 36px));
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 22px;
+        }
+
+        .lok-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            min-width: 110px;
+        }
+
+        .lok-logo-img {
+            width: 120px;
+            height: 82px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .lok-menu {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .lok-menu a {
+            color: #5d4a3e;
+            text-decoration: none;
+            font-weight: 900;
+            border-radius: 999px;
+            padding: 10px 15px;
+            transition: .18s ease;
+        }
+
+        .lok-menu a:hover {
+            background: #f1dfc7;
+            color: var(--coklat);
+        }
+
+        .lok-user-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #fffaf3;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 7px 10px 7px 14px;
+            margin-left: 6px;
+        }
+
+        .lok-role {
+            background: #f1dfc7;
+            color: var(--coklat-tua);
+            font-weight: 900;
+            border-radius: 999px;
+            padding: 6px 10px;
+            font-size: .76rem;
+        }
+
+        .lok-logout {
+            border: 1px solid var(--coklat);
+            color: var(--coklat) !important;
+            background: transparent;
+            font-weight: 900;
+            border-radius: 999px;
+            padding: 7px 14px !important;
+        }
+
+        .lok-logout:hover {
+            background: var(--coklat) !important;
+            color: white !important;
+        }
+
+        @media (max-width: 900px) {
+            .lok-navbar-inner {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .lok-menu {
+                justify-content: flex-start;
+                width: 100%;
+            }
+
+            .lok-user-box {
+                border-radius: 18px;
+                flex-wrap: wrap;
+                margin-left: 0;
+                margin-top: 6px;
+            }
+        }
+    </style>
+
+    <nav class="lok-navbar">
+
+        <div class="lok-navbar-inner">
+
+            <a class="lok-brand" href="/dashboard">
+                <img src="/assets/images/logo/logo-baru-lokanusa.png"
+                     alt="LokaNusa Logo"
+                     class="lok-logo-img">
+            </a>
+
+            <div class="lok-menu">
+
+                <a href="/dashboard">
+                    Dashboard
+                </a>
+
+                <a href="/cultures">
+                    Budaya
+                </a>
+
+                <a href="/vocabularies">
+                    Kosakata
+                </a>
+
+                <a href="/quiz">
+                    Quiz
+                </a>
+
+                <a href="/forum">
+                    Forum
+                </a>
+
+                <a href="/profile">
+                    Profil
+                </a>
+
+                <a th:if="${user != null and user.role.name() == 'EXPERT'}"
+                   href="/cultures/pending">
+                    Review Budaya
+                </a>
+
+                <a th:if="${user != null and user.role.name() == 'EXPERT'}"
+                   href="/quiz/pending">
+                    Review Quiz
+                </a>
+
+                <a th:if="${user != null and user.role.name() == 'ADMIN'}"
+                   href="/forum/admin">
+                    Admin Forum
+                </a>
+
+                <div class="lok-user-box"
+                     th:if="${user != null}">
+
+                    <strong th:text="${user.username}">
+                        User
+                    </strong>
+
+                    <span class="lok-role"
+                          th:text="${user.role}">
+                        USER
+                    </span>
+
+                    <a class="lok-logout"
+                       href="/auth/logout">
+                        Logout
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+</div>
+
+</body>
+</html>

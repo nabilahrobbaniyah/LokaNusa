@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Tambah Soal</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}">
+</div>
+
+<div class="container py-5">
+
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <h2 class="mb-4">
+                Tambah Soal
+            </h2>
+
+            <form th:action="@{/quiz/levels/{id}/questions/create(id=${level.id})}"
+                  method="post">
+
+                <div class="mb-3">
+
+                    <label>Soal</label>
+
+                    <textarea
+                            name="question"
+                            class="form-control"
+                            rows="3">
+                    </textarea>
+
+                </div>
+
+                <div class="mb-3">
+                    <label>Opsi A</label>
+                    <input type="text"
+                           name="optionA"
+                           class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label>Opsi B</label>
+                    <input type="text"
+                           name="optionB"
+                           class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label>Opsi C</label>
+                    <input type="text"
+                           name="optionC"
+                           class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label>Opsi D</label>
+                    <input type="text"
+                           name="optionD"
+                           class="form-control">
+                </div>
+
+                <div class="mb-4">
+
+                    <label>Jawaban Benar</label>
+
+                    <select
+                            name="correctAnswer"
+                            class="form-select">
+
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+
+                    </select>
+
+                </div>
+
+                <button
+                        type="submit"
+                        class="btn btn-primary">
+
+                    Simpan
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

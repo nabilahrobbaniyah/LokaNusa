@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Riwayat Quiz - LokaNusa</title>
+
+    <link rel="icon"
+          type="image/png"
+          href="/assets/images/logo-baru-lokanusa.png">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --coklat: #8b4a2f;
+            --coklat-tua: #3a241c;
+            --emas: #c99532;
+            --cream: #fff7ea;
+            --cream-card: rgba(255, 252, 246, .90);
+            --teks: #2a1d18;
+            --muted: #746157;
+            --line: #e6d0b7;
+            --shadow: 0 18px 45px rgba(67, 43, 25, .10);
+            --hijau: #16824a;
+        }
+
+        body {
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background:
+                    radial-gradient(circle at top left, rgba(201, 149, 50, .10), transparent 28%),
+                    linear-gradient(180deg, #fff8ee 0%, #f7ead8 55%, #fffaf2 100%);
+            color: var(--teks);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            right: 70px;
+            top: 94px;
+            width: 560px;
+            height: 250px;
+            background: url("/assets/images/ui/ornamen-candi-gunung.png") no-repeat right top;
+            background-size: contain;
+            opacity: .20;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .lok-menu a[href="/quiz"] {
+            color: var(--coklat) !important;
+            border-bottom: 3px solid var(--coklat);
+            border-radius: 0 !important;
+        }
+
+        .history-page {
+            width: min(1180px, calc(100% - 48px));
+            margin: 66px auto 70px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-title {
+            font-size: clamp(2.4rem, 5vw, 4rem);
+            font-weight: 900;
+            letter-spacing: -.055em;
+            color: var(--coklat-tua);
+            margin-bottom: 14px;
+        }
+
+        .hero-desc {
+            color: #4f4038;
+            font-size: 1.08rem;
+            font-weight: 600;
+            margin-bottom: 70px;
+        }
+
+        .summary-card {
+            border: 1px solid rgba(230, 208, 183, .90);
+            border-radius: 16px;
+            background:
+                    linear-gradient(135deg, rgba(255, 252, 246, .94), rgba(255, 248, 238, .92)),
+                    url("/assets/images/ui/latar-belakang-seni-asia.png");
+            background-size: cover;
+            background-position: center;
+            box-shadow: var(--shadow);
+            padding: 32px 42px;
+            margin-bottom: 28px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        .summary-item {
+            display: grid;
+            grid-template-columns: 84px 1fr;
+            gap: 20px;
+            align-items: center;
+            min-height: 100px;
+        }
+
+        .summary-item:first-child {
+            border-right: 1px solid rgba(230, 208, 183, .90);
+            padding-right: 44px;
+        }
+
+        .summary-item:last-child {
+            padding-left: 44px;
+        }
+
+        .summary-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #f2e4cf;
+            color: var(--coklat);
+            font-size: 1.9rem;
+        }
+
+        .summary-label {
+            color: #4f4038;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .summary-number {
+            font-size: 2rem;
+            line-height: 1;
+            font-weight: 900;
+            color: var(--coklat);
+            margin-bottom: 10px;
+        }
+
+        .summary-desc {
+            color: var(--teks);
+            font-weight: 600;
+        }
+
+        .history-card {
+            border: 1px solid rgba(230, 208, 183, .90);
+            border-radius: 16px;
+            background:
+                    linear-gradient(135deg, rgba(255, 252, 246, .94), rgba(255, 248, 238, .92)),
+                    url("/assets/images/ui/latar-belakang-seni-asia.png");
+            background-size: cover;
+            background-position: center;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .history-header {
+            padding: 28px 34px;
+            border-bottom: 1px solid rgba(230, 208, 183, .82);
+        }
+
+        .history-title {
+            margin: 0;
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: var(--coklat-tua);
+        }
+
+        .table-head {
+            display: grid;
+            grid-template-columns: 1.6fr .8fr .8fr;
+            padding: 18px 34px;
+            border-bottom: 1px solid rgba(230, 208, 183, .82);
+            color: var(--coklat-tua);
+            font-weight: 900;
+        }
+
+        .history-row {
+            display: grid;
+            grid-template-columns: 1.6fr .8fr .8fr;
+            align-items: center;
+            padding: 28px 34px;
+            border-bottom: 1px solid rgba(230, 208, 183, .70);
+        }
+
+        .history-row:last-child {
+            border-bottom: none;
+        }
+
+        .quiz-info {
+            display: grid;
+            grid-template-columns: 64px 1fr;
+            gap: 18px;
+            align-items: center;
+        }
+
+        .quiz-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            background: #f2e4cf;
+            color: var(--coklat);
+            display: grid;
+            place-items: center;
+            font-size: 1.6rem;
+        }
+
+        .quiz-name {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--coklat-tua);
+            margin-bottom: 6px;
+        }
+
+        .quiz-desc {
+            color: #4f4038;
+            font-weight: 600;
+            font-size: .94rem;
+        }
+
+        .score-box {
+            font-size: 1rem;
+            font-weight: 900;
+            color: var(--coklat-tua);
+        }
+
+        .score-box .score-main {
+            color: var(--hijau);
+            font-size: 1.45rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .question-total {
+            color: var(--coklat-tua);
+            font-size: 1.5rem;
+            font-weight: 900;
+        }
+
+        .empty-box {
+            padding: 40px 34px;
+            text-align: center;
+            color: var(--muted);
+            font-weight: 800;
+        }
+
+        .pagination-box {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            padding: 26px 34px;
+            border-top: 1px solid rgba(230, 208, 183, .72);
+        }
+
+        .page-arrow {
+            color: #c9b49c;
+            font-size: 1.7rem;
+            font-weight: 900;
+            text-decoration: none;
+        }
+
+        .page-number {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--coklat), #a55a19);
+            color: white;
+            display: grid;
+            place-items: center;
+            font-weight: 900;
+        }
+
+        .cta-card {
+            border: 1px solid rgba(230, 208, 183, .90);
+            border-radius: 16px;
+            background:
+                    linear-gradient(135deg, rgba(255, 252, 246, .94), rgba(255, 248, 238, .92)),
+                    url("/assets/images/ui/latar-belakang-seni-asia.png");
+            background-size: cover;
+            background-position: center;
+            box-shadow: var(--shadow);
+            padding: 28px 34px;
+            display: grid;
+            grid-template-columns: 74px 1fr auto;
+            gap: 22px;
+            align-items: center;
+        }
+
+        .cta-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, var(--coklat), #b86b09);
+            color: white;
+            font-size: 1.7rem;
+        }
+
+        .cta-title {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--coklat-tua);
+            margin-bottom: 6px;
+        }
+
+        .cta-desc {
+            color: #4f4038;
+            font-weight: 600;
+        }
+
+        .cta-btn {
+            min-width: 220px;
+            min-height: 54px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--coklat), #a55a19);
+            color: white;
+            font-weight: 900;
+            text-decoration: none;
+            box-shadow: 0 12px 24px rgba(139, 74, 47, .18);
+        }
+
+        .cta-btn:hover {
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 850px) {
+            .history-page {
+                width: min(100%, calc(100% - 22px));
+                margin-top: 36px;
+            }
+
+            .summary-card,
+            .table-head,
+            .history-row,
+            .cta-card {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-item:first-child {
+                border-right: none;
+                border-bottom: 1px solid rgba(230, 208, 183, .90);
+                padding-right: 0;
+                padding-bottom: 24px;
+            }
+
+            .summary-item:last-child {
+                padding-left: 0;
+                padding-top: 24px;
+            }
+
+            .table-head {
+                display: none;
+            }
+
+            .history-row {
+                gap: 18px;
+            }
+
+            .cta-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="history-page">
+
+    <section class="hero-section">
+
+        <h1 class="hero-title">
+            Riwayat Quiz
+        </h1>
+
+        <p class="hero-desc">
+            Lihat hasil quiz yang telah kamu kerjakan.
+        </p>
+
+    </section>
+
+    <section class="summary-card">
+
+        <div class="summary-item">
+
+            <div class="summary-icon">
+                ◎
+            </div>
+
+            <div>
+                <div class="summary-label">
+                    Skor Total
+                </div>
+
+                <div class="summary-number"
+                     th:text="${totalScore}">
+                    0
+                </div>
+
+                <div class="summary-desc">
+                    Dari semua quiz
+                </div>
+            </div>
+
+        </div>
+
+        <div class="summary-item">
+
+            <div class="summary-icon">
+                ▤
+            </div>
+
+            <div>
+                <div class="summary-label">
+                    Total Soal Dikerjakan
+                </div>
+
+                <div class="summary-number"
+                     th:text="${totalQuestions}">
+                    0
+                </div>
+
+                <div class="summary-desc">
+                    Soal
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="history-card">
+
+        <div class="history-header">
+
+            <h2 class="history-title">
+                Daftar Riwayat Quiz
+            </h2>
+
+        </div>
+
+        <div class="table-head">
+
+            <div>
+                Quiz
+            </div>
+
+            <div>
+                Skor
+            </div>
+
+            <div>
+                Total Soal
+            </div>
+
+        </div>
+
+        <div th:if="${attempts != null and !#lists.isEmpty(attempts)}">
+
+            <div class="history-row"
+                 th:each="attempt : ${attempts}">
+
+                <div class="quiz-info">
+
+                    <div class="quiz-icon">
+                        📖
+                    </div>
+
+                    <div>
+                        <div class="quiz-name"
+                             th:text="${attempt.quizLevel != null ? attempt.quizLevel.title : 'Quiz'}">
+                            Sapaan Dasar Jawa
+                        </div>
+
+                        <div class="quiz-desc"
+                             th:text="${attempt.quizLevel != null ? attempt.quizLevel.description : 'Uji pengetahuan budayamu'}">
+                            Uji Pengetahuan Budayamu
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="score-box">
+
+                    <span class="score-main"
+                          th:text="${attempt.score}">
+                        0
+                    </span>
+
+                    /
+                    <span th:text="${attempt.totalQuestions}">
+                        0
+                    </span>
+
+                </div>
+
+                <div class="question-total"
+                     th:text="${attempt.totalQuestions}">
+                    0
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="empty-box"
+             th:if="${attempts == null or #lists.isEmpty(attempts)}">
+            Belum ada riwayat quiz.
+        </div>
+
+        <div class="pagination-box"
+             th:if="${attempts != null and !#lists.isEmpty(attempts)}">
+
+            <span class="page-arrow">
+                ‹
+            </span>
+
+            <span class="page-number">
+                1
+            </span>
+
+            <span class="page-arrow">
+                ›
+            </span>
+
+        </div>
+
+    </section>
+
+    <section class="cta-card">
+
+        <div class="cta-icon">
+            ★
+        </div>
+
+        <div>
+            <div class="cta-title">
+                Mau latihan lagi?
+            </div>
+
+            <div class="cta-desc">
+                Tingkatkan pemahamanmu dengan mengerjakan quiz lainnya.
+            </div>
+        </div>
+
+        <a href="/quiz"
+           class="cta-btn">
+            Mulai Quiz Baru →
+        </a>
+
+    </section>
+
+</main>
+
+</body>
+</html>

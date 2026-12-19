@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login LokaNusa</title>
+
+    <link rel="icon"
+          type="image/png"
+          href="/assets/images/logo/logo-baru-lokanusa.png">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #f3ede2;
+            --panel-left: #fffaf1;
+            --panel-right: #fffdfa;
+            --text-main: #2d1f1a;
+            --text-soft: #6b5f58;
+            --gold: #c99944;
+            --line: #e1c8ac;
+            --line-soft: #eadac6;
+            --button1: #c85a46;
+            --button2: #a12f27;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+            overflow: auto;
+            color: var(--text-main);
+        }
+
+        .login-wrapper {
+            width: min(1140px, calc(100vw - 24px));
+            min-height: 600px;
+            display: grid;
+            grid-template-columns: 54% 46%;
+            border-radius: 32px;
+            overflow: hidden;
+            border: 1px solid rgba(197, 164, 122, 0.20);
+            box-shadow: 0 18px 42px rgba(78, 49, 34, 0.10);
+            background: #fff;
+        }
+
+        .left-panel {
+            position: relative;
+            overflow: hidden;
+            background:
+                    linear-gradient(rgba(255, 250, 241, 0.90), rgba(255, 248, 238, 0.90)),
+                    url("/assets/images/ui/latar-belakang-seni-asia.png");
+            background-size: cover;
+            background-position: center;
+            padding: 26px 38px 30px 38px;
+        }
+
+        .cloud-top {
+            position: absolute;
+            top: 18px;
+            left: 18px;
+            width: 255px;
+            opacity: 0.25;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .left-panel::before {
+            content: "";
+            position: absolute;
+            left: -50px;
+            bottom: -20px;
+            width: 112%;
+            height: 235px;
+            background: url("/assets/images/ui/motif-awan.png") no-repeat left bottom;
+            background-size: contain;
+            opacity: 0.22;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .brand-content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .logo {
+            width: 400px;
+            max-width: 100%;
+            margin-top: 135px;
+            margin-left: 70px;
+            margin-bottom: 54px;
+            display: block;
+            filter: drop-shadow(0 10px 16px rgba(85, 55, 34, 0.08));
+        }
+
+        .headline {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 40px;
+            line-height: 1.08;
+            font-weight: 700;
+            letter-spacing: -1px;
+            color: #2e201b;
+            margin-bottom: 20px;
+            max-width: 470px;
+        }
+
+        .divider {
+            width: 285px;
+            height: 1px;
+            background: var(--gold);
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .divider::after {
+            content: "◆";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--panel-left);
+            color: var(--gold);
+            font-size: 14px;
+            padding: 0 8px;
+        }
+
+        .description {
+            max-width: 495px;
+            font-size: 14px;
+            line-height: 1.8;
+            color: #554941;
+            font-weight: 500;
+        }
+
+        .right-panel {
+            position: relative;
+            background: var(--panel-right);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 34px 42px 78px;
+            overflow: hidden;
+        }
+
+        .right-panel::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -18px;   /* dinaikkan */
+            height: 122px;
+            background: url("/assets/images/ui/taman-kuil.png") no-repeat bottom center;
+            background-size: cover;
+            opacity: 0.16;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .form-card {
+            width: 100%;
+            max-width: 430px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .welcome {
+            text-align: center;
+            color: var(--gold);
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: .2px;
+        }
+
+        .welcome span {
+            margin: 0 10px;
+        }
+
+        .title {
+            text-align: center;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 31px;
+            font-weight: 700;
+            line-height: 1.1;
+            color: #2f211b;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-soft);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 24px;
+        }
+
+        .alert {
+            padding: 10px 14px;
+            border-radius: 14px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .alert-danger {
+            background: #ffe3df;
+            color: #8a2e24;
+            border: 1px solid #e7b5ad;
+        }
+
+        .alert-success {
+            background: #e9f7ed;
+            color: #246c41;
+            border: 1px solid #b8dfc2;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 800;
+            color: #2d1f1a;
+            margin-bottom: 8px;
+        }
+
+        .input-box {
+            height: 52px;
+            border: 1.4px solid var(--line);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            background: rgba(255, 255, 255, 0.90);
+            transition: .25s ease;
+        }
+
+        .input-box:focus-within {
+            border-color: #b1654d;
+            box-shadow: 0 0 0 4px rgba(177, 101, 77, 0.08);
+        }
+
+        .input-box svg {
+            width: 21px;
+            height: 21px;
+            stroke: #99897d;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .input-box input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 14px;
+            color: #2e201b;
+            font-weight: 500;
+        }
+
+        .input-box input::placeholder {
+            color: #9d9087;
+        }
+
+        .input-box input:-webkit-autofill,
+        .input-box input:-webkit-autofill:hover,
+        .input-box input:-webkit-autofill:focus,
+        .input-box input:-webkit-autofill:active {
+            -webkit-box-shadow: 0 0 0 1000px #fff inset !important;
+            -webkit-text-fill-color: #2e201b !important;
+            transition: background-color 9999s ease-in-out 0s;
+        }
+
+        .eye-icon {
+            margin-left: 8px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            margin: 4px 0 20px;
+            font-size: 12.5px;
+            color: #6c6058;
+        }
+
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .remember input {
+            width: 16px;
+            height: 16px;
+            accent-color: #b3483c;
+        }
+
+        .forgot {
+            color: #ad3a31;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .forgot:hover,
+        .register-box a:hover {
+            text-decoration: underline;
+        }
+
+        .login-btn {
+            width: 100%;
+            height: 56px;
+            border: none;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--button1), var(--button2));
+            color: white;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 14px 24px rgba(126, 44, 35, 0.18);
+            transition: .25s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .separator {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 18px 0 16px;
+            color: #84776f;
+            font-size: 13px;
+        }
+
+        .separator::before,
+        .separator::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--line-soft);
+        }
+
+        .register-box {
+            height: 50px;
+            border: 1.4px solid var(--line);
+            border-radius: 18px;
+            background: rgba(255,255,255,.74);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            color: #6d6158;
+            font-weight: 500;
+        }
+
+        .register-box a {
+            color: #ad3a31;
+            text-decoration: none;
+            font-weight: 800;
+        }
+
+        @media (max-width: 980px) {
+            .login-wrapper {
+                grid-template-columns: 1fr;
+                min-height: auto;
+            }
+
+            .left-panel {
+                min-height: 430px;
+                padding: 28px 24px;
+            }
+
+            .cloud-top {
+                width: 210px;
+                top: 16px;
+                left: 14px;
+            }
+
+            .brand-content {
+                align-items: center;
+            }
+
+            .logo {
+                width: 320px;
+                margin-left: 0;
+                margin-top: 120px;
+                margin-bottom: 34px;
+            }
+
+            .headline,
+            .description {
+                text-align: center;
+            }
+
+            .divider {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .right-panel {
+                padding: 36px 24px 76px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 8px;
+            }
+
+            .login-wrapper {
+                width: 100%;
+                border-radius: 24px;
+            }
+
+            .logo {
+                width: 250px;
+                margin-top: 95px;
+            }
+
+            .headline {
+                font-size: 31px;
+            }
+
+            .title {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<main class="login-wrapper">
+
+    <section class="left-panel">
+        <img src="/assets/images/ui/awan-ornamen.png"
+             alt="Ornamen awan"
+             class="cloud-top">
+
+        <div class="brand-content">
+            <img src="/assets/images/logo/logo-baru-lokanusa.png"
+                 alt="Logo LokaNusa"
+                 class="login-logo">
+
+            <h1 class="headline">
+                Menjelajah Loka,<br>
+                Menyapa Nusa
+            </h1>
+
+            <div class="divider"></div>
+
+            <p class="description">
+                Jelajahi kekayaan budaya daerah, pelajari kosakata, ikuti kuis interaktif,
+                dan terhubung dengan komunitas LokaNusa dalam satu platform yang hangat dan modern.
+            </p>
+        </div>
+    </section>
+
+    <section class="right-panel">
+        <form class="form-card" action="/auth/login" method="post">
+
+            <p class="welcome">❧ <span>Selamat Datang</span> ❧</p>
+
+            <h2 class="title">Masuk ke LokaNusa</h2>
+
+            <p class="subtitle">
+                Silakan masuk ke akun LokaNusa Anda.
+            </p>
+
+            <div class="alert alert-danger" th:if="${param.error}">
+                Email atau password salah.
+            </div>
+
+            <div class="alert alert-success" th:if="${param.logout}">
+                Kamu berhasil logout.
+            </div>
+
+            <div class="alert alert-success" th:if="${param.registered}">
+                Registrasi berhasil. Silakan login.
+            </div>
+
+            <div class="alert alert-success" th:if="${param.resetSuccess}">
+                Password berhasil diubah. Silakan login dengan password baru.
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+
+                <div class="input-box">
+                    <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M21.75 7.5v9a2.25 2.25 0 0 1-2.25 2.25h-15A2.25 2.25 0 0 1 2.25 16.5v-9m19.5 0A2.25 2.25 0 0 0 19.5 5.25h-15A2.25 2.25 0 0 0 2.25 7.5m19.5 0-9.75 6.75L2.25 7.5"/>
+                    </svg>
+
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           placeholder="Masukkan email Anda"
+                           required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+
+                <div class="input-box">
+                    <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M16.5 10.5V7.5a4.5 4.5 0 0 0-9 0v3m-.75 0h10.5A2.25 2.25 0 0 1 19.5 12.75v6A2.25 2.25 0 0 1 17.25 21H6.75A2.25 2.25 0 0 1 4.5 18.75v-6A2.25 2.25 0 0 1 6.75 10.5Z"/>
+                    </svg>
+
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           placeholder="Masukkan password Anda"
+                           required>
+
+                    <svg class="eye-icon"
+                         id="togglePassword"
+                         fill="none"
+                         viewBox="0 0 24 24"
+                         stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M2.25 12s3.75-6.75 9.75-6.75S21.75 12 21.75 12s-3.75 6.75-9.75 6.75S2.25 12 2.25 12Z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="form-options">
+                <label class="remember">
+                    <input type="checkbox" name="remember">
+                    <span>Ingat saya</span>
+                </label>
+
+                <a href="/auth/forgot-password" class="forgot">Lupa password?</a>
+            </div>
+
+            <button type="submit" class="login-btn">
+                Masuk &nbsp; →
+            </button>
+
+            <div class="separator">atau</div>
+
+            <div class="register-box">
+                <span>Belum punya akun?</span>
+                <a href="/auth/register">Daftar sekarang</a>
+            </div>
+
+        </form>
+    </section>
+
+</main>
+
+<script>
+    const togglePassword = document.getElementById("togglePassword");
+    const passwordInput = document.getElementById("password");
+
+    togglePassword.addEventListener("click", function () {
+        const type = passwordInput.getAttribute("type") === "password"
+            ? "text"
+            : "password";
+        passwordInput.setAttribute("type", type);
+    });
+</script>
+
+</body>
+</html>

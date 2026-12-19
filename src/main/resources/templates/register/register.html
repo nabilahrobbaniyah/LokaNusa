@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register LokaNusa</title>
+
+    <link rel="icon"
+          type="image/png"
+          href="/assets/images/logo/logo-baru-lokanusa.png">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #f3ede2;
+            --panel-left: #fffaf1;
+            --panel-right: #fffdfa;
+            --text-main: #2d1f1a;
+            --text-soft: #6b5f58;
+            --gold: #c99944;
+            --line: #e1c8ac;
+            --line-soft: #eadac6;
+            --button1: #c85a46;
+            --button2: #a12f27;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+            overflow: auto;
+            color: var(--text-main);
+        }
+
+        .register-wrapper {
+            width: min(1140px, calc(100vw - 24px));
+            min-height: 600px;
+            display: grid;
+            grid-template-columns: 54% 46%;
+            border-radius: 32px;
+            overflow: hidden;
+            border: 1px solid rgba(197, 164, 122, 0.20);
+            box-shadow: 0 18px 42px rgba(78, 49, 34, 0.10);
+            background: #fff;
+        }
+
+        .left-panel {
+            position: relative;
+            overflow: hidden;
+            background:
+                    linear-gradient(rgba(255, 250, 241, 0.90), rgba(255, 248, 238, 0.90)),
+                    url("/assets/images/ui/latar-belakang-seni-asia.png");
+            background-size: cover;
+            background-position: center;
+            padding: 26px 38px 30px 38px;
+        }
+
+        .cloud-top {
+            position: absolute;
+            top: 18px;
+            left: 18px;
+            width: 255px;
+            opacity: 0.25;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .left-panel::before {
+            content: "";
+            position: absolute;
+            left: -50px;
+            bottom: -20px;
+            width: 112%;
+            height: 235px;
+            background: url("/assets/images/ui/motif-awan.png") no-repeat left bottom;
+            background-size: contain;
+            opacity: 0.22;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .brand-content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .logo {
+            width: 400px;
+            max-width: 100%;
+            margin-top: 135px;
+            margin-left: 70px;
+            margin-bottom: 54px;
+            display: block;
+            filter: drop-shadow(0 10px 16px rgba(85, 55, 34, 0.08));
+        }
+
+        .headline {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 40px;
+            line-height: 1.08;
+            font-weight: 700;
+            letter-spacing: -1px;
+            color: #2e201b;
+            margin-bottom: 20px;
+            max-width: 470px;
+        }
+
+        .divider {
+            width: 285px;
+            height: 1px;
+            background: var(--gold);
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .divider::after {
+            content: "◆";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--panel-left);
+            color: var(--gold);
+            font-size: 14px;
+            padding: 0 8px;
+        }
+
+        .description {
+            max-width: 495px;
+            font-size: 14px;
+            line-height: 1.8;
+            color: #554941;
+            font-weight: 500;
+        }
+
+        .right-panel {
+            position: relative;
+            background: var(--panel-right);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px 42px 78px;
+            overflow: hidden;
+        }
+
+        .right-panel::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -18px;   /* dinaikkan */
+            height: 122px;
+            background: url("/assets/images/ui/taman-kuil.png") no-repeat bottom center;
+            background-size: cover;
+            opacity: 0.16;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .form-card {
+            width: 100%;
+            max-width: 430px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .welcome {
+            text-align: center;
+            color: var(--gold);
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: .2px;
+        }
+
+        .welcome span {
+            margin: 0 10px;
+        }
+
+        .title {
+            text-align: center;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 31px;
+            font-weight: 700;
+            line-height: 1.1;
+            color: #2f211b;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-soft);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+
+        .alert {
+            padding: 10px 14px;
+            border-radius: 14px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            font-weight: 700;
+            background: #ffe3df;
+            color: #8a2e24;
+            border: 1px solid #e7b5ad;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 800;
+            color: #2d1f1a;
+            margin-bottom: 8px;
+        }
+
+        .input-box {
+            height: 50px;
+            border: 1.4px solid var(--line);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            background: rgba(255, 255, 255, 0.90);
+            transition: .25s ease;
+        }
+
+        .input-box:focus-within {
+            border-color: #b1654d;
+            box-shadow: 0 0 0 4px rgba(177, 101, 77, 0.08);
+        }
+
+        .input-box svg {
+            width: 21px;
+            height: 21px;
+            stroke: #99897d;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .input-box input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 14px;
+            color: #2e201b;
+            font-weight: 500;
+        }
+
+        .input-box input::placeholder {
+            color: #9d9087;
+        }
+
+        .eye-icon {
+            margin-left: 8px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .terms {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin: 4px 0 16px;
+            color: #6c6058;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .terms input {
+            width: 16px;
+            height: 16px;
+            accent-color: #b3483c;
+            margin-top: 1px;
+            flex-shrink: 0;
+        }
+
+        .register-btn {
+            width: 100%;
+            height: 54px;
+            border: none;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--button1), var(--button2));
+            color: white;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 14px 24px rgba(126, 44, 35, 0.18);
+            transition: .25s ease;
+        }
+
+        .register-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .separator {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 16px 0 14px;
+            color: #84776f;
+            font-size: 13px;
+        }
+
+        .separator::before,
+        .separator::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--line-soft);
+        }
+
+        .login-box {
+            height: 50px;
+            border: 1.4px solid var(--line);
+            border-radius: 18px;
+            background: rgba(255,255,255,.74);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            color: #6d6158;
+            font-weight: 500;
+        }
+
+        .login-box a {
+            color: #ad3a31;
+            text-decoration: none;
+            font-weight: 800;
+        }
+
+        .login-box a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 980px) {
+            .register-wrapper {
+                grid-template-columns: 1fr;
+                min-height: auto;
+            }
+
+            .left-panel {
+                min-height: 430px;
+                padding: 28px 24px;
+            }
+
+            .cloud-top {
+                width: 210px;
+                top: 16px;
+                left: 14px;
+            }
+
+            .brand-content {
+                align-items: center;
+            }
+
+            .logo {
+                width: 320px;
+                margin-left: 0;
+                margin-top: 120px;
+                margin-bottom: 34px;
+            }
+
+            .headline,
+            .description {
+                text-align: center;
+            }
+
+            .divider {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .right-panel {
+                padding: 30px 24px 76px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 8px;
+            }
+
+            .register-wrapper {
+                width: 100%;
+                border-radius: 24px;
+            }
+
+            .logo {
+                width: 250px;
+                margin-top: 95px;
+            }
+
+            .headline {
+                font-size: 31px;
+            }
+
+            .title {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<main class="register-wrapper">
+
+    <section class="left-panel">
+        <img src="/assets/images/ui/awan-ornamen.png"
+             alt="Ornamen awan"
+             class="cloud-top">
+
+        <div class="brand-content">
+            <img src="/assets/images/logo/logo-baru-lokanusa.png.png"
+                 alt="Logo LokaNusa"
+                 class="logo">
+
+            <h1 class="headline">
+                Mulai Jelajah,<br>
+                Kenali Budaya
+            </h1>
+
+            <div class="divider"></div>
+
+            <p class="description">
+                Buat akun LokaNusa untuk belajar budaya daerah, menambah kosakata,
+                mengikuti kuis interaktif, dan bergabung bersama komunitas pecinta Nusantara.
+            </p>
+        </div>
+    </section>
+
+    <section class="right-panel">
+        <form class="form-card"
+              action="/auth/register"
+              method="post"
+              onsubmit="return validatePassword()">
+
+            <p class="welcome">❧ <span>Buat Akun Baru</span> ❧</p>
+
+            <h2 class="title">Daftar ke LokaNusa</h2>
+
+            <p class="subtitle">
+                Lengkapi data Anda untuk bergabung.
+            </p>
+
+            <div class="alert" th:if="${error}" th:text="${error}">
+                Terjadi kesalahan.
+            </div>
+
+            <div class="form-group">
+                <label for="username">Nama Pengguna</label>
+
+                <div class="input-box">
+                    <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M15.75 7.5a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.25a7.5 7.5 0 0 1 15 0"/>
+                    </svg>
+
+                    <input type="text"
+                           id="username"
+                           name="username"
+                           placeholder="Masukkan nama pengguna"
+                           required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+
+                <div class="input-box">
+                    <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M21.75 7.5v9a2.25 2.25 0 0 1-2.25 2.25h-15A2.25 2.25 0 0 1 2.25 16.5v-9m19.5 0A2.25 2.25 0 0 0 19.5 5.25h-15A2.25 2.25 0 0 0 2.25 7.5m19.5 0-9.75 6.75L2.25 7.5"/>
+                    </svg>
+
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           placeholder="Masukkan email Anda"
+                           required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+
+                <div class="input-box">
+                    <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M16.5 10.5V7.5a4.5 4.5 0 0 0-9 0v3m-.75 0h10.5A2.25 2.25 0 0 1 19.5 12.75v6A2.25 2.25 0 0 1 17.25 21H6.75A2.25 2.25 0 0 1 4.5 18.75v-6A2.25 2.25 0 0 1 6.75 10.5Z"/>
+                    </svg>
+
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           placeholder="Masukkan password"
+                           required>
+
+                    <svg class="eye-icon"
+                         id="togglePassword"
+                         fill="none"
+                         viewBox="0 0 24 24"
+                         stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M2.25 12s3.75-6.75 9.75-6.75S21.75 12 21.75 12s-3.75 6.75-9.75 6.75S2.25 12 2.25 12Z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Konfirmasi Password</label>
+
+                <div class="input-box">
+                    <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M9 12.75 11.25 15 15 9.75M12 2.25c2.25 2.25 5.25 2.25 7.5 2.25v6c0 5.25-3.375 9-7.5 10.5C7.875 19.5 4.5 15.75 4.5 10.5v-6c2.25 0 5.25 0 7.5-2.25Z"/>
+                    </svg>
+
+                    <input type="password"
+                           id="confirmPassword"
+                           name="confirmPassword"
+                           placeholder="Ulangi password"
+                           required>
+
+                    <svg class="eye-icon"
+                         id="toggleConfirmPassword"
+                         fill="none"
+                         viewBox="0 0 24 24"
+                         stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M2.25 12s3.75-6.75 9.75-6.75S21.75 12 21.75 12s-3.75 6.75-9.75 6.75S2.25 12 2.25 12Z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+                    </svg>
+                </div>
+            </div>
+
+            <label class="terms">
+                <input type="checkbox" required>
+                <span>Saya menyetujui syarat dan ketentuan penggunaan LokaNusa.</span>
+            </label>
+
+            <button type="submit" class="register-btn">
+                Daftar &nbsp; →
+            </button>
+
+            <div class="separator">atau</div>
+
+            <div class="login-box">
+                <span>Sudah punya akun?</span>
+                <a href="/auth/login">Masuk sekarang</a>
+            </div>
+
+        </form>
+    </section>
+
+</main>
+
+<script>
+    const passwordInput = document.getElementById("password");
+    const confirmPasswordInput = document.getElementById("confirmPassword");
+    const togglePassword = document.getElementById("togglePassword");
+    const toggleConfirmPassword = document.getElementById("toggleConfirmPassword");
+
+    togglePassword.addEventListener("click", function () {
+        const type = passwordInput.getAttribute("type") === "password" ? "text" : "password";
+        passwordInput.setAttribute("type", type);
+    });
+
+    toggleConfirmPassword.addEventListener("click", function () {
+        const type = confirmPasswordInput.getAttribute("type") === "password" ? "text" : "password";
+        confirmPasswordInput.setAttribute("type", type);
+    });
+
+    function validatePassword() {
+        if (passwordInput.value !== confirmPasswordInput.value) {
+            alert("Password dan konfirmasi password tidak sama.");
+            return false;
+        }
+        return true;
+    }
+</script>
+
+</body>
+</html>

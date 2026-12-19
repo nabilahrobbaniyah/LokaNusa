@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Dashboard - LokaNusa</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        .page-wrap {
+            padding: 42px 0 70px;
+        }
+
+        .hero-dashboard {
+            background:
+                    radial-gradient(circle at top right, rgba(201, 149, 50, .24), transparent 35%),
+                    linear-gradient(135deg, #fffaf3, #f2dec2);
+            border: 1px solid var(--line);
+            border-radius: 34px;
+            padding: 36px;
+            box-shadow: var(--shadow);
+            margin-bottom: 28px;
+        }
+
+        .eyebrow {
+            color: var(--coklat);
+            font-weight: 900;
+            font-size: .78rem;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+
+        .hero-title {
+            font-weight: 900;
+            letter-spacing: -.05em;
+            font-size: clamp(2rem, 4vw, 3.4rem);
+            margin: 8px 0 10px;
+        }
+
+        .hero-desc {
+            color: var(--muted);
+            font-weight: 600;
+            max-width: 720px;
+            margin-bottom: 0;
+        }
+
+        .profile-card {
+            background: rgba(255, 250, 243, .9);
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            padding: 24px;
+        }
+
+        .avatar-lg {
+            width: 78px;
+            height: 78px;
+            border-radius: 26px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, var(--coklat-tua), var(--coklat), var(--emas));
+            color: white;
+            font-weight: 900;
+            font-size: 1.5rem;
+            box-shadow: 0 14px 28px rgba(139, 74, 47, .24);
+        }
+
+        .role-pill {
+            display: inline-flex;
+            background: #f1dfc7;
+            color: var(--coklat-tua);
+            border-radius: 999px;
+            padding: 7px 12px;
+            font-size: .8rem;
+            font-weight: 900;
+        }
+
+        .menu-card {
+            background: linear-gradient(180deg, #fffaf3, #fff6eb);
+            border: 1px solid rgba(230, 208, 183, .95);
+            border-radius: 28px;
+            padding: 26px;
+            box-shadow: 0 18px 42px rgba(67, 43, 25, .10);
+            height: 100%;
+            transition: .18s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 24px 54px rgba(67, 43, 25, .16);
+        }
+
+        .menu-card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--coklat), var(--emas), var(--coklat-tua));
+        }
+
+        .menu-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 20px;
+            display: grid;
+            place-items: center;
+            background: #f1dfc7;
+            color: var(--coklat);
+            font-size: 1.6rem;
+            margin-bottom: 18px;
+        }
+
+        .menu-title {
+            font-weight: 900;
+            letter-spacing: -.03em;
+            margin-bottom: 8px;
+        }
+
+        .menu-desc {
+            color: var(--muted);
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        .btn-lok {
+            background: linear-gradient(135deg, var(--coklat), #6f3525);
+            border: none;
+            color: white !important;
+            font-weight: 800;
+            border-radius: 999px;
+            padding: 11px 18px;
+            text-decoration: none;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 12px 24px rgba(139, 74, 47, .22);
+        }
+
+        .btn-lok:hover {
+            background: linear-gradient(135deg, #6f3525, var(--coklat-tua));
+            color: white !important;
+        }
+
+        .section-title {
+            font-weight: 900;
+            letter-spacing: -.04em;
+            margin: 34px 0 18px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container page-wrap" id="profil">
+
+    <section class="hero-dashboard">
+
+        <div class="row align-items-center g-4">
+
+            <div class="col-lg-8">
+
+                <div class="eyebrow">
+                    Dashboard LokaNusa
+                </div>
+
+                <h1 class="hero-title">
+                    Selamat Datang,
+                    <span th:text="${user.username}">User</span>
+                </h1>
+
+                <p class="hero-desc">
+                    Jelajahi budaya, pelajari kosakata daerah, ikuti quiz budaya, dan berdiskusi bersama komunitas LokaNusa.
+                </p>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <div class="profile-card" id="profil">
+
+                    <div class="d-flex align-items-center gap-3 mb-3">
+
+                        <div class="avatar-lg"
+                             th:text="${#strings.substring(user.username, 0, 1)}">
+                            U
+                        </div>
+
+                        <div>
+
+                            <h4 class="mb-1 fw-bold"
+                                th:text="${user.username}">
+                                user
+                            </h4>
+
+                            <span class="role-pill"
+                                  th:text="${user.role}">
+                                USER
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="text-muted fw-semibold">
+                        Email
+                    </div>
+
+                    <div class="fw-bold"
+                         th:text="${user.email}">
+                        user@lokanusa.id
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <h3 class="section-title">
+        Menu Utama
+    </h3>
+
+    <div class="row g-4">
+
+        <div class="col-md-6 col-xl-3">
+            <div class="menu-card">
+                <div class="menu-icon">🏛️</div>
+                <h4 class="menu-title">Budaya</h4>
+                <p class="menu-desc">Jelajahi tradisi, tari, musik, pakaian adat, dan makanan Nusantara.</p>
+                <a href="/cultures" class="btn-lok w-100">Buka Budaya</a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="menu-card">
+                <div class="menu-icon">📚</div>
+                <h4 class="menu-title">Kosakata</h4>
+                <p class="menu-desc">Pelajari arti kata dari berbagai bahasa daerah Indonesia.</p>
+                <a href="/vocabularies" class="btn-lok w-100">Buka Kosakata</a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="menu-card">
+                <div class="menu-icon">🧠</div>
+                <h4 class="menu-title">Quiz Budaya</h4>
+                <p class="menu-desc">Uji pemahaman budaya melalui materi dan pertanyaan quiz.</p>
+                <a href="/quiz" class="btn-lok w-100">Buka Quiz</a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="menu-card">
+                <div class="menu-icon">💬</div>
+                <h4 class="menu-title">Forum</h4>
+                <p class="menu-desc">Berdiskusi dan berbagi pengetahuan bersama komunitas.</p>
+                <a href="/forum" class="btn-lok w-100">Buka Forum</a>
+            </div>
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

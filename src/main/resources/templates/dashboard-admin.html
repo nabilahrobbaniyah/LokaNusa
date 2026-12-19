@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Dashboard Admin</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: body}">
+</div>
+
+<div class="container py-5">
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <h2>
+
+                Dashboard Administrator
+
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                Kelola seluruh sistem LokaNusa dari satu tempat.
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Statistik -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+
+            <div class="card text-center shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h3 th:text="${totalUsers}">
+                    </h3>
+
+                    <p class="text-muted mb-0">
+
+                        Total User
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Administrasi -->
+
+    <h4 class="mb-3">
+
+        Administrasi Sistem
+
+    </h4>
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+
+            <div class="card h-100 shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h4>
+
+                        Kelola User
+
+                    </h4>
+
+                    <p class="text-muted">
+
+                        Lihat, blokir, dan aktifkan kembali akun pengguna.
+
+                    </p>
+
+                    <a href="/admin/users"
+                       class="btn btn-danger">
+
+                        Kelola User
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <div class="card h-100 shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h4>
+
+                        Tambah Staff
+
+                    </h4>
+
+                    <p class="text-muted">
+
+                        Daftarkan Contributor dan Ahli Budaya.
+
+                    </p>
+
+                    <a href="/admin/users/create"
+                       class="btn btn-primary">
+
+                        Tambah Staff
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <div class="card h-100 shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h4>
+
+                        Dashboard Forum
+
+                    </h4>
+
+                    <p class="text-muted">
+
+                        Kelola forum dan aktivitas komunitas.
+
+                    </p>
+
+                    <a href="/forum/admin"
+                       class="btn btn-secondary">
+
+                        Buka Forum Admin
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <div class="card h-100 shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h4>
+
+                        Approval Quiz Final
+
+                    </h4>
+
+                    <p class="text-muted">
+
+                        Review akhir quiz yang telah disetujui ahli budaya.
+
+                    </p>
+
+                    <a href="/quiz/admin/pending"
+                       class="btn btn-warning">
+
+                        Review Final
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Detail Budaya - LokaNusa</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="icon"
+          type="image/png"
+          href="/assets/images/logo/logo-baru-lokanusa.png">
+
+    <style>
+        :root {
+            --coklat: #8b4a2f;
+            --coklat-tua: #3a241c;
+            --emas: #c99532;
+            --cream: #fff7ea;
+            --cream-2: #f8ead8;
+            --cream-card: rgba(255, 250, 241, .88);
+            --teks: #2a1d18;
+            --muted: #746157;
+            --line: #e6d0b7;
+            --shadow: 0 18px 45px rgba(67, 43, 25, .12);
+        }
+
+        body {
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background:
+                    radial-gradient(circle at top left, rgba(201, 149, 50, .12), transparent 28%),
+                    linear-gradient(180deg, #fff8ee 0%, #f7ead8 55%, #fffaf2 100%);
+            color: var(--teks);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            left: -90px;
+            bottom: 20px;
+            width: 440px;
+            height: 600px;
+            background: url("/assets/images/ui/ornamen-candi-gunung.png") no-repeat left bottom;
+            background-size: contain;
+            opacity: .22;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            right: -45px;
+            bottom: 28px;
+            width: 430px;
+            height: 640px;
+            background: url("/assets/images/ui/ornamen-wayang.png") no-repeat right bottom;
+            background-size: contain;
+            opacity: .22;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .culture-page {
+            position: relative;
+            z-index: 2;
+            width: min(1120px, calc(100% - 40px));
+            margin: 34px auto 60px;
+        }
+
+        .breadcrumb-loka {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #8d7a6e;
+            font-size: .9rem;
+            font-weight: 700;
+            margin-bottom: 22px;
+        }
+
+        .breadcrumb-loka a {
+            color: #8d7a6e;
+            text-decoration: none;
+        }
+
+        .breadcrumb-loka a:hover {
+            color: var(--coklat);
+        }
+
+        .main-card {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background:
+                    linear-gradient(135deg, rgba(255, 251, 243, .92), rgba(255, 247, 235, .92)),
+                    url("/assets/images/ui/latar-belakang-seni-asia.png");
+            background-size: cover;
+            background-position: center;
+            box-shadow: var(--shadow);
+            padding: 34px 24px 24px;
+            margin-bottom: 28px;
+        }
+
+        .main-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 78px;
+            height: 78px;
+            background: url("/assets/images/ui/ornamen-sudut.png") no-repeat left top;
+            background-size: contain;
+            opacity: .45;
+            pointer-events: none;
+        }
+
+        .main-card::after {
+            content: "";
+            position: absolute;
+            left: 18px;
+            bottom: 0;
+            width: 260px;
+            height: 76px;
+            background: url("/assets/images/ui/ornamen-border-bawah.png") no-repeat left bottom;
+            background-size: contain;
+            opacity: .34;
+            pointer-events: none;
+        }
+
+        .status-badge {
+            position: absolute;
+            right: 22px;
+            top: 22px;
+            border-radius: 7px;
+            padding: 8px 14px;
+            font-size: .78rem;
+            font-weight: 900;
+            letter-spacing: .03em;
+            color: white;
+            z-index: 3;
+        }
+
+        .status-approved {
+            background: #2f7d43;
+        }
+
+        .status-pending {
+            background: #d39b2c;
+        }
+
+        .status-rejected {
+            background: #b63a30;
+        }
+
+        .status-revision {
+            background: #2f87a8;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: .9fr 1.35fr;
+            gap: 36px;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .detail-info {
+            padding: 12px 12px 26px;
+        }
+
+        .culture-title {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(2.6rem, 5vw, 4.2rem);
+            font-weight: 700;
+            letter-spacing: -.05em;
+            color: var(--coklat-tua);
+            margin: 0 0 10px;
+            line-height: 1;
+        }
+
+        .title-divider {
+            width: 270px;
+            height: 38px;
+            background: url("/assets/images/ui/ornamen-divider.png") no-repeat center;
+            background-size: contain;
+            margin: 16px 0 28px;
+            opacity: .8;
+        }
+
+        .meta-box {
+            display: grid;
+            gap: 16px;
+            margin-bottom: 26px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .meta-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            background: #f2e4cf;
+            color: var(--coklat);
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+
+        .meta-label {
+            font-weight: 900;
+            color: var(--coklat-tua);
+            margin-bottom: 2px;
+        }
+
+        .meta-value {
+            color: #5d4e45;
+            font-weight: 500;
+        }
+
+        .culture-description {
+            color: #4f4038;
+            font-size: 1rem;
+            line-height: 1.9;
+            text-align: justify;
+            margin: 0;
+        }
+
+        .image-wrap {
+            position: relative;
+            padding-top: 44px;
+        }
+
+        .culture-image {
+            width: 100%;
+            height: 360px;
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: 0 14px 34px rgba(67, 43, 25, .16);
+            border: 1px solid rgba(139, 74, 47, .16);
+        }
+
+        .image-empty {
+            height: 360px;
+            border-radius: 10px;
+            border: 1px dashed #d9bd98;
+            background: rgba(255,255,255,.55);
+            display: grid;
+            place-items: center;
+            color: var(--muted);
+            font-weight: 800;
+        }
+
+        .vocab-card {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: rgba(255, 250, 243, .78);
+            box-shadow: 0 12px 30px rgba(67, 43, 25, .08);
+            padding: 22px 24px;
+            margin-bottom: 18px;
+        }
+
+        .vocab-card::after {
+            content: "";
+            position: absolute;
+            right: 12px;
+            top: 12px;
+            width: 72px;
+            height: 72px;
+            background: url("/assets/images/ui/ornamen-sudut.png") no-repeat right top;
+            background-size: contain;
+            transform: rotate(90deg);
+            opacity: .35;
+            pointer-events: none;
+        }
+
+        .vocab-title-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: center;
+            border-bottom: 1px solid #dcc4a9;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .vocab-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-weight: 700;
+            color: var(--coklat-tua);
+            font-size: 1.45rem;
+        }
+
+        .vocab-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: #f2e4cf;
+            color: var(--coklat);
+        }
+
+        .vocab-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .vocab-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #f2e4cf;
+            border: 1px solid #e3c9a8;
+            color: #665146;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-weight: 700;
+            font-size: .92rem;
+        }
+
+        .vocab-chip strong {
+            color: var(--coklat-tua);
+        }
+
+        .add-vocab-btn {
+            background: var(--coklat);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 14px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: .88rem;
+        }
+
+        .add-vocab-btn:hover {
+            color: white;
+            background: var(--coklat-tua);
+        }
+
+        .review-card {
+            border: 1px solid #e5c074;
+            border-radius: 12px;
+            background: #fff5dd;
+            padding: 18px 20px;
+            margin-bottom: 18px;
+            color: #7b5421;
+            box-shadow: 0 10px 24px rgba(67, 43, 25, .06);
+        }
+
+        .review-card h5 {
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .btn-loka {
+            border-radius: 10px;
+            padding: 11px 18px;
+            font-weight: 800;
+            text-decoration: none;
+            border: 1px solid #b99b7d;
+            color: #6a5144;
+            background: rgba(255,255,255,.58);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-loka:hover {
+            color: var(--coklat);
+            background: #fff7ea;
+        }
+
+        .btn-approve {
+            background: #2f7d43;
+            border-color: #2f7d43;
+            color: white;
+        }
+
+        .btn-approve:hover {
+            color: white;
+            background: #266b37;
+        }
+
+        .btn-revision {
+            background: #d39b2c;
+            border-color: #d39b2c;
+            color: white;
+        }
+
+        .btn-revision:hover {
+            color: white;
+            background: #bc8520;
+        }
+
+        .btn-reject,
+        .btn-delete {
+            background: #b63a30;
+            border-color: #b63a30;
+            color: white;
+        }
+
+        .btn-reject:hover,
+        .btn-delete:hover {
+            color: white;
+            background: #9e3028;
+        }
+
+        .btn-edit {
+            background: #d39b2c;
+            border-color: #d39b2c;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            color: white;
+            background: #bc8520;
+        }
+
+        .bg-ornament-left {
+            position: fixed;
+            left: -40px;
+            bottom: -40px;
+            width: 390px;
+            height: 300px;
+            background: url("/assets/images/ui/ornamen-bunga-kiri.png") no-repeat left bottom;
+            background-size: contain;
+            opacity: .18;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .bg-ornament-right {
+            position: fixed;
+            right: -36px;
+            bottom: -40px;
+            width: 390px;
+            height: 300px;
+            background: url("/assets/images/ui/ornamen-bunga-kanan.png") no-repeat right bottom;
+            background-size: contain;
+            opacity: .18;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .cloud-left {
+            position: fixed;
+            left: 120px;
+            top: 280px;
+            width: 130px;
+            height: 55px;
+            background: url("/assets/images/ui/ornamen-awan.png") no-repeat center;
+            background-size: contain;
+            opacity: .18;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .cloud-right {
+            position: fixed;
+            right: 95px;
+            top: 300px;
+            width: 150px;
+            height: 60px;
+            background: url("/assets/images/ui/ornamen-awan.png") no-repeat center;
+            background-size: contain;
+            opacity: .20;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @media (max-width: 1050px) {
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .image-wrap {
+                padding-top: 0;
+            }
+
+            .culture-image,
+            .image-empty {
+                height: 320px;
+            }
+
+            body::before,
+            body::after,
+            .bg-ornament-left,
+            .bg-ornament-right,
+            .cloud-left,
+            .cloud-right {
+                display: none;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .culture-page {
+                width: min(100%, calc(100% - 20px));
+                margin-top: 20px;
+            }
+
+            .main-card {
+                padding: 24px 16px 18px;
+            }
+
+            .vocab-title-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .culture-image,
+            .image-empty {
+                height: 240px;
+            }
+
+            .title-divider {
+                width: 220px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="bg-ornament-left"></div>
+<div class="bg-ornament-right"></div>
+<div class="cloud-left"></div>
+<div class="cloud-right"></div>
+
+<main class="culture-page">
+
+    <div class="breadcrumb-loka">
+        <a href="/dashboard">⌂</a>
+        <span>›</span>
+        <a href="/cultures">Budaya</a>
+        <span>›</span>
+        <span th:text="${culture.category}">Kategori</span>
+    </div>
+
+    <section class="main-card">
+
+        <span th:if="${culture.status.name() == 'PENDING'}"
+              class="status-badge status-pending">
+            PENDING
+        </span>
+
+        <span th:if="${culture.status.name() == 'APPROVED'}"
+              class="status-badge status-approved">
+            APPROVED
+        </span>
+
+        <span th:if="${culture.status.name() == 'REJECTED'}"
+              class="status-badge status-rejected">
+            REJECTED
+        </span>
+
+        <span th:if="${culture.status.name() == 'REVISION_REQUIRED'}"
+              class="status-badge status-revision">
+            REVISION REQUIRED
+        </span>
+
+        <div class="detail-grid">
+
+            <div class="detail-info">
+
+                <h1 class="culture-title"
+                    th:text="${culture.title}">
+                    Gudeg
+                </h1>
+
+                <div class="title-divider"></div>
+
+                <div class="meta-box">
+
+                    <div class="meta-item">
+                        <div class="meta-icon">🧺</div>
+
+                        <div>
+                            <div class="meta-label">
+                                Kategori
+                            </div>
+
+                            <div class="meta-value"
+                                 th:text="${culture.category}">
+                                Makanan Tradisional
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="meta-item">
+                        <div class="meta-icon">📍</div>
+
+                        <div>
+                            <div class="meta-label">
+                                Lokasi
+                            </div>
+
+                            <div class="meta-value"
+                                 th:text="${culture.location}">
+                                Yogyakarta
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <p class="culture-description"
+                   th:text="${culture.description}">
+                    Deskripsi budaya.
+                </p>
+
+            </div>
+
+            <div class="image-wrap">
+
+                <img th:if="${culture.imagePath != null and !culture.imagePath.isEmpty()}"
+                     th:src="${culture.imagePath}"
+                     class="culture-image"
+                     alt="Gambar Budaya">
+
+                <div th:if="${culture.imagePath == null or culture.imagePath.isEmpty()}"
+                     class="image-empty">
+                    Belum ada gambar budaya.
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="review-card"
+             th:if="${culture.reviewNotes != null and !culture.reviewNotes.isEmpty()}">
+
+        <h5>
+            Catatan Review Expert
+        </h5>
+
+        <p class="mb-0"
+           th:text="${culture.reviewNotes}">
+            Catatan review.
+        </p>
+
+    </section>
+
+    <section class="vocab-card">
+
+        <div class="vocab-title-row">
+
+            <h2 class="vocab-title">
+                <span class="vocab-icon">📖</span>
+                Kosakata Terkait
+            </h2>
+
+            <div th:if="${user != null
+                and culture.contributor != null
+                and user.id == culture.contributor.id}">
+
+                <a class="add-vocab-btn"
+                   th:href="@{/vocabularies/create/{id}(id=${culture.id})}">
+                    Tambah Kosakata
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="vocab-list">
+
+            <div class="vocab-chip"
+                 th:each="vocab : ${vocabularies}">
+
+                <strong th:text="${vocab.word}">
+                    Gudeg
+                </strong>
+
+                <span th:if="${vocab.meaning != null and !vocab.meaning.isEmpty()}"
+                      th:text="${vocab.meaning}">
+                    Makna
+                </span>
+
+            </div>
+
+            <div class="vocab-chip"
+                 th:if="${vocabularies == null or #lists.isEmpty(vocabularies)}">
+                Belum ada kosakata terkait.
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="action-row">
+
+        <a href="/cultures"
+           class="btn-loka">
+            ← Kembali
+        </a>
+
+        <div th:if="${user != null
+            and culture.contributor != null
+            and user.id == culture.contributor.id
+            and culture.status.name() == 'REVISION_REQUIRED'}">
+
+            <a class="btn-loka btn-edit"
+               th:href="@{/cultures/{id}/edit(id=${culture.id})}">
+                Edit Revisi
+            </a>
+
+        </div>
+
+        <div th:if="${user != null
+            and culture.contributor != null
+            and user.id == culture.contributor.id
+            and culture.status.name() != 'APPROVED'}">
+
+            <form th:action="@{/cultures/{id}/delete(id=${culture.id})}"
+                  method="post">
+
+                <button class="btn-loka btn-delete"
+                        type="submit"
+                        onclick="return confirm('Yakin ingin menghapus budaya ini?')">
+                    Hapus
+                </button>
+
+            </form>
+
+        </div>
+
+        <div th:if="${user != null
+            and user.role.name() == 'EXPERT'
+            and culture.status.name() == 'PENDING'}">
+
+            <form th:action="@{/cultures/{id}/approve(id=${culture.id})}"
+                  method="post"
+                  class="d-inline">
+
+                <button type="submit"
+                        class="btn-loka btn-approve">
+                    Approve
+                </button>
+
+            </form>
+
+            <a th:href="@{/cultures/{id}/revision(id=${culture.id})}"
+               class="btn-loka btn-revision">
+                Revision
+            </a>
+
+            <form th:action="@{/cultures/{id}/reject(id=${culture.id})}"
+                  method="post"
+                  class="d-inline">
+
+                <button type="submit"
+                        class="btn-loka btn-reject">
+                    Reject
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Review Quiz - LokaNusa</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="icon"
+          type="image/png"
+          href="/assets/images/logo/logo-baru-lokanusa.png">
+
+    <style>
+        :root {
+            --coklat: #8b4a2f;
+            --coklat-tua: #3a241c;
+            --emas: #c99532;
+            --cream: #fff7ea;
+            --teks: #2a1d18;
+            --muted: #746157;
+            --line: #e6d0b7;
+            --shadow: 0 18px 45px rgba(67, 43, 25, .10);
+            --hijau: #16824a;
+            --merah: #c9234d;
+            --kuning: #d89a18;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: var(--teks);
+            background:
+                    radial-gradient(circle at top left, rgba(201, 149, 50, .10), transparent 28%),
+                    linear-gradient(180deg, #fff8ee 0%, #fffdf7 48%, #fff8ee 100%);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            left: -145px;
+            top: 210px;
+            width: 420px;
+            height: 540px;
+            background: url("/assets/images/ui/mandala-kiri.png") no-repeat left center;
+            background-size: contain;
+            opacity: .20;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            right: -120px;
+            bottom: 70px;
+            width: 420px;
+            height: 420px;
+            background: url("/assets/images/ui/mandala-kiri.png") no-repeat right center;
+            background-size: contain;
+            opacity: .20;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .lok-menu a[href="/quiz"] {
+            color: var(--coklat) !important;
+            border-bottom: 3px solid var(--coklat);
+            border-radius: 0 !important;
+        }
+
+        .review-page {
+            position: relative;
+            z-index: 2;
+            width: min(1120px, calc(100% - 42px));
+            margin: 34px auto 70px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 46px;
+            padding: 0 24px;
+            border-radius: 999px;
+            border: 1px solid #c7aa8d;
+            background: rgba(255, 255, 255, .62);
+            color: var(--coklat);
+            font-weight: 900;
+            text-decoration: none;
+            margin-bottom: 28px;
+        }
+
+        .back-btn:hover {
+            background: #fff7ea;
+            color: var(--coklat-tua);
+        }
+
+        .hero-card {
+            border: 1px solid rgba(230, 208, 183, .88);
+            border-radius: 18px;
+            background:
+                    linear-gradient(135deg, rgba(255, 252, 246, .96), rgba(255, 247, 235, .92));
+            box-shadow: var(--shadow);
+            padding: 34px 38px;
+            margin-bottom: 26px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-card::after {
+            content: "";
+            position: absolute;
+            right: 34px;
+            bottom: -70px;
+            width: 260px;
+            height: 180px;
+            background: url("/assets/images/ui/rumah-tradisional.png") no-repeat right bottom;
+            background-size: contain;
+            opacity: .18;
+            pointer-events: none;
+        }
+
+        .eyebrow {
+            color: var(--coklat);
+            text-transform: uppercase;
+            letter-spacing: .18em;
+            font-weight: 950;
+            font-size: .78rem;
+            margin-bottom: 12px;
+        }
+
+        .page-title {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 950;
+            letter-spacing: -.055em;
+            color: #1f1b18;
+            margin: 0 0 8px;
+        }
+
+        .page-desc {
+            color: #5c514b;
+            font-size: 1rem;
+            font-weight: 650;
+            margin: 0;
+        }
+
+        .summary-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 26px;
+        }
+
+        .summary-card {
+            border: 1px solid rgba(230, 208, 183, .88);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .78);
+            box-shadow: 0 12px 28px rgba(67, 43, 25, .07);
+            padding: 22px;
+            display: grid;
+            grid-template-columns: 54px 1fr;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .summary-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #f7ead8;
+            color: var(--coklat);
+            display: grid;
+            place-items: center;
+            font-size: 1.45rem;
+            font-weight: 900;
+        }
+
+        .summary-label {
+            color: var(--muted);
+            font-weight: 850;
+            font-size: .88rem;
+        }
+
+        .summary-number {
+            color: var(--coklat-tua);
+            font-size: 1.75rem;
+            font-weight: 950;
+            line-height: 1.1;
+        }
+
+        .filter-card {
+            border: 1px solid rgba(230, 208, 183, .88);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .78);
+            padding: 18px;
+            margin-bottom: 24px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            min-height: 40px;
+            padding: 0 18px;
+            border-radius: 999px;
+            border: 1px solid #c7aa8d;
+            background: #fffaf3;
+            color: var(--coklat);
+            font-weight: 900;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: var(--coklat);
+            color: white;
+        }
+
+        .quiz-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .quiz-card {
+            border: 1px solid rgba(230, 208, 183, .88);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .86);
+            box-shadow: var(--shadow);
+            padding: 28px;
+            display: grid;
+            grid-template-columns: 74px 1fr auto;
+            gap: 22px;
+            align-items: start;
+        }
+
+        .quiz-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: #f7ead8;
+            color: var(--coklat);
+            display: grid;
+            place-items: center;
+            font-size: 1.8rem;
+            font-weight: 900;
+        }
+
+        .quiz-title {
+            font-size: 1.55rem;
+            font-weight: 950;
+            color: #1f1b18;
+            margin: 0 0 10px;
+            letter-spacing: -.03em;
+        }
+
+        .quiz-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 20px;
+            color: #4c423d;
+            font-weight: 750;
+            margin-bottom: 14px;
+        }
+
+        .quiz-desc {
+            color: #5e554f;
+            font-weight: 600;
+            line-height: 1.65;
+            margin: 0;
+        }
+
+        .status-badge {
+            min-height: 38px;
+            border-radius: 999px;
+            padding: 0 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: .78rem;
+            font-weight: 950;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .status-approved {
+            background: #078d42;
+            color: white;
+        }
+
+        .status-pending {
+            background: #fff1c9;
+            color: #8a6200;
+        }
+
+        .status-rejected {
+            background: #ffe2dd;
+            color: #a33123;
+        }
+
+        .status-revision {
+            background: #ece7ff;
+            color: #5c43b5;
+        }
+
+        .action-column {
+            min-width: 170px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .btn-detail,
+        .btn-approve,
+        .btn-reject,
+        .btn-revision {
+            min-height: 42px;
+            border-radius: 10px;
+            border: none;
+            padding: 0 18px;
+            text-decoration: none;
+            font-weight: 950;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .btn-detail {
+            border: 1px solid #b99b7d;
+            color: var(--coklat);
+            background: #fffaf3;
+        }
+
+        .btn-detail:hover {
+            background: var(--coklat);
+            color: white;
+        }
+
+        .btn-approve {
+            background: #078d42;
+            color: white;
+        }
+
+        .btn-reject {
+            background: #d32251;
+            color: white;
+        }
+
+        .btn-revision {
+            background: #f0b72a;
+            color: #3a241c;
+        }
+
+        .revision-box {
+            grid-column: 2 / 4;
+            border-top: 1px solid rgba(230, 208, 183, .80);
+            padding-top: 18px;
+            margin-top: 4px;
+        }
+
+        .revision-label {
+            font-weight: 950;
+            color: #2b211d;
+            margin-bottom: 8px;
+        }
+
+        .revision-textarea {
+            width: 100%;
+            min-height: 86px;
+            border: 1px solid rgba(190, 180, 170, .72);
+            border-radius: 10px;
+            resize: vertical;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, .78);
+            outline: none;
+            font-weight: 600;
+            color: #3d342e;
+        }
+
+        .revision-textarea:focus {
+            border-color: var(--coklat);
+            box-shadow: 0 0 0 4px rgba(139, 74, 47, .10);
+        }
+
+        .revision-submit-row {
+            display: flex;
+            justify-content: flex-start;
+            margin-top: 10px;
+        }
+
+        .empty-box {
+            border: 1px dashed var(--line);
+            border-radius: 18px;
+            background: rgba(255, 250, 243, .78);
+            box-shadow: 0 12px 28px rgba(67, 43, 25, .06);
+            padding: 38px;
+            text-align: center;
+            color: var(--muted);
+            font-weight: 850;
+        }
+
+        @media (max-width: 900px) {
+            .summary-row {
+                grid-template-columns: 1fr;
+            }
+
+            .quiz-card {
+                grid-template-columns: 1fr;
+            }
+
+            .action-column {
+                width: 100%;
+            }
+
+            .revision-box {
+                grid-column: auto;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .review-page {
+                width: min(100%, calc(100% - 22px));
+                margin-top: 24px;
+            }
+
+            .hero-card,
+            .quiz-card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="review-page"
+      th:with="quizList=${levels != null ? levels : (pendingLevels != null ? pendingLevels : quizLevels)}">
+
+    <a href="/quiz"
+       class="back-btn">
+        ← Kembali ke Quiz
+    </a>
+
+    <section class="hero-card">
+        <div class="eyebrow">
+            Review Quiz
+        </div>
+
+        <h1 class="page-title">
+            Persetujuan Level Quiz
+        </h1>
+
+        <p class="page-desc">
+            Tinjau level quiz yang diajukan contributor, lalu setujui, tolak, atau minta revisi.
+        </p>
+    </section>
+
+    <section class="summary-row">
+
+        <div class="summary-card">
+            <div class="summary-icon">⏳</div>
+
+            <div>
+                <div class="summary-label">Total Pengajuan</div>
+
+                <div class="summary-number"
+                     th:text="${quizList != null ? quizList.size() : 0}">
+                    0
+                </div>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-icon">✓</div>
+
+            <div>
+                <div class="summary-label">Menunggu Review</div>
+
+                <div class="summary-number"
+                     th:text="${quizList != null ? quizList.size() : 0}">
+                    0
+                </div>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-icon">📖</div>
+
+            <div>
+                <div class="summary-label">Role Reviewer</div>
+
+                <div class="summary-number"
+                     style="font-size:1.35rem"
+                     th:text="${user != null ? user.role : '-'}">
+                    EXPERT
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="filter-card">
+        <a href="/quiz/pending"
+           class="filter-btn active">
+            Menunggu Review
+        </a>
+
+        <a href="/quiz"
+           class="filter-btn">
+            Semua Quiz
+        </a>
+    </section>
+
+    <div class="empty-box"
+         th:if="${quizList == null or #lists.isEmpty(quizList)}">
+        Tidak ada level quiz yang sedang menunggu review.
+    </div>
+
+    <section class="quiz-list"
+             th:if="${quizList != null and !#lists.isEmpty(quizList)}">
+
+        <article class="quiz-card"
+                 th:each="level : ${quizList}">
+
+            <div class="quiz-icon">
+                ▤
+            </div>
+
+            <div>
+                <h2 class="quiz-title"
+                    th:text="${level.title}">
+                    Sapaan Dasar Jawa
+                </h2>
+
+                <div class="quiz-meta">
+                    <span>
+                        <strong>Level:</strong>
+                        <span th:text="${level.levelNumber}">1</span>
+                    </span>
+
+                    <span th:if="${level.category != null}">
+                        <strong>Kategori:</strong>
+                        <span th:text="${level.category.name}">Bahasa Daerah</span>
+                    </span>
+                </div>
+
+                <p class="quiz-desc"
+                   th:text="${level.description != null and !#strings.isEmpty(level.description) ? level.description : 'Belum ada deskripsi.'}">
+                    Deskripsi quiz.
+                </p>
+
+                <div class="mt-3">
+                    <span class="status-badge status-approved"
+                          th:if="${level.status != null and (level.status.name() == 'APPROVED' or level.status.name() == 'APPROVED_EXPERT')}">
+                        ✓ Approved
+                    </span>
+
+                    <span class="status-badge status-pending"
+                          th:if="${level.status != null and (level.status.name() == 'PENDING' or level.status.name() == 'PENDING_EXPERT')}">
+                        ⏳ Pending
+                    </span>
+
+                    <span class="status-badge status-rejected"
+                          th:if="${level.status != null and level.status.name() == 'REJECTED'}">
+                        ✕ Rejected
+                    </span>
+
+                    <span class="status-badge status-revision"
+                          th:if="${level.status != null and level.status.name() == 'REVISION_REQUIRED'}">
+                        ↻ Revisi
+                    </span>
+                </div>
+            </div>
+
+            <div class="action-column">
+
+                <a class="btn-detail"
+                   th:href="@{/quiz/levels/{id}(id=${level.id})}">
+                    Lihat Detail
+                </a>
+
+                <form th:if="${user != null and user.role.name() == 'EXPERT'}"
+                      th:action="@{/quiz/{id}/approve(id=${level.id})}"
+                      method="post">
+                    <button type="submit"
+                            class="btn-approve">
+                        ✓ Approve
+                    </button>
+                </form>
+
+                <form th:if="${user != null and user.role.name() == 'EXPERT'}"
+                      th:action="@{/quiz/{id}/reject(id=${level.id})}"
+                      method="post">
+                    <button type="submit"
+                            class="btn-reject">
+                        ✕ Reject
+                    </button>
+                </form>
+
+                <form th:if="${user != null and user.role.name() == 'ADMIN'}"
+                      th:action="@{/quiz/{id}/final-approve(id=${level.id})}"
+                      method="post">
+                    <button type="submit"
+                            class="btn-approve">
+                        ✓ Final Approve
+                    </button>
+                </form>
+
+            </div>
+
+            <div class="revision-box"
+                 th:if="${user != null and user.role.name() == 'EXPERT'}">
+
+                <form th:action="@{/quiz/{id}/revision(id=${level.id})}"
+                      method="post">
+
+                    <div class="revision-label">
+                        Catatan Revisi
+                    </div>
+
+                    <textarea name="notes"
+                              class="revision-textarea"
+                              maxlength="1000"
+                              placeholder="Tulis catatan jika ingin meminta revisi..."></textarea>
+
+                    <div class="revision-submit-row">
+                        <button type="submit"
+                                class="btn-revision">
+                            ↻ Minta Revisi
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+
+        </article>
+
+    </section>
+
+</main>
+
+</body>
+</html>

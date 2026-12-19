@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard User - LokaNusa</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="icon"
+          type="image/png"
+          href="/assets/images/logo/logo-baru-lokanusa.png.png">
+
+    <style>
+        :root {
+            --coklat: #8b4a2f;
+            --coklat-tua: #3a241c;
+            --emas: #c99532;
+            --emas-muda: #f1c33b;
+            --hijau: #128943;
+            --biru: #2f67b1;
+            --cream: #fff7ea;
+            --cream-2: #f7ead8;
+            --cream-card: rgba(255, 252, 246, .82);
+            --teks: #2a1d18;
+            --muted: #746157;
+            --line: #e6d0b7;
+            --shadow: 0 18px 45px rgba(67, 43, 25, .10);
+        }
+
+        body {
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background:
+                    radial-gradient(circle at top left, rgba(201, 149, 50, .13), transparent 26%),
+                    linear-gradient(180deg, #fff8ee 0%, #f7ead8 55%, #fffaf2 100%);
+            color: var(--teks);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            left: -40px;
+            bottom: -34px;
+            width: 310px;
+            height: 220px;
+            background: url("/assets/images/ui/ornamen-bunga-kiri.png") no-repeat left bottom;
+            background-size: contain;
+            opacity: .18;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            right: -35px;
+            bottom: -32px;
+            width: 320px;
+            height: 230px;
+            background: url("/assets/images/ui/ornamen-bunga-kanan.png") no-repeat right bottom;
+            background-size: contain;
+            opacity: .16;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .lok-menu a[href="/dashboard"] {
+            color: var(--coklat) !important;
+            border-bottom: 3px solid var(--coklat);
+            border-radius: 0 !important;
+        }
+
+        .dashboard-page {
+            position: relative;
+            z-index: 2;
+            width: min(1160px, calc(100% - 40px));
+            margin: 36px auto 48px;
+        }
+
+        .top-section {
+            display: grid;
+            grid-template-columns: 1.4fr .9fr;
+            gap: 26px;
+            align-items: end;
+            margin-bottom: 26px;
+        }
+
+        .welcome-title {
+            font-size: clamp(2rem, 4vw, 2.7rem);
+            font-weight: 900;
+            letter-spacing: -.04em;
+            color: var(--coklat-tua);
+            margin-bottom: 10px;
+        }
+
+        .welcome-title span {
+            color: var(--coklat);
+        }
+
+        .welcome-desc {
+            color: #4f423b;
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: .01em;
+            margin: 0;
+        }
+
+        .quote-card {
+            position: relative;
+            overflow: hidden;
+            min-height: 88px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: rgba(255, 252, 246, .82);
+            box-shadow: 0 12px 30px rgba(67, 43, 25, .07);
+            padding: 22px 28px 22px 72px;
+        }
+
+        .quote-card::before {
+            content: "“";
+            position: absolute;
+            left: 26px;
+            top: 8px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 4rem;
+            line-height: 1;
+            color: rgba(139, 74, 47, .36);
+            font-weight: 900;
+        }
+
+        .quote-card::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            bottom: -4px;
+            width: 170px;
+            height: 90px;
+            background: url("/assets/images/ui/ornamen-bunga-kanan.png") no-repeat right bottom;
+            background-size: contain;
+            opacity: .24;
+            pointer-events: none;
+        }
+
+        .quote-text {
+            position: relative;
+            z-index: 2;
+            margin: 0 0 4px;
+            font-size: .95rem;
+            font-weight: 900;
+            color: #3b2a22;
+            line-height: 1.6;
+        }
+
+        .quote-source {
+            position: relative;
+            z-index: 2;
+            font-size: .86rem;
+            color: #9a7b60;
+            font-weight: 700;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(230, 208, 183, .8);
+            border-radius: 20px;
+            background: var(--cream-card);
+            box-shadow: var(--shadow);
+            padding: 22px;
+            min-height: 104px;
+            display: grid;
+            grid-template-columns: 68px 1fr 20px;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .stat-card::after {
+            content: "›";
+            color: #b89570;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .stat-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-size: 1.45rem;
+            box-shadow: 0 12px 24px rgba(67, 43, 25, .14);
+        }
+
+        .icon-book {
+            background: linear-gradient(135deg, var(--coklat), var(--coklat-tua));
+        }
+
+        .icon-trophy {
+            background: linear-gradient(135deg, var(--emas-muda), #c58b16);
+        }
+
+        .icon-fire {
+            background: linear-gradient(135deg, #13a55a, #0c7139);
+        }
+
+        .icon-star {
+            background: linear-gradient(135deg, #9e542e, #6c2d1d);
+        }
+
+        .stat-label {
+            font-size: .9rem;
+            font-weight: 900;
+            color: #3b2a22;
+            margin-bottom: 2px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            line-height: 1;
+            font-weight: 900;
+            color: var(--coklat-tua);
+            letter-spacing: -.04em;
+            margin-bottom: 6px;
+        }
+
+        .stat-desc {
+            color: #5f5048;
+            font-size: .85rem;
+            font-weight: 700;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.08fr 1.08fr .9fr;
+            gap: 22px;
+            align-items: stretch;
+        }
+
+        .panel-card {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(230, 208, 183, .85);
+            border-radius: 22px;
+            background: var(--cream-card);
+            box-shadow: var(--shadow);
+            padding: 22px;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0;
+            font-size: 1.22rem;
+            font-weight: 900;
+            color: var(--coklat-tua);
+            letter-spacing: -.02em;
+        }
+
+        .panel-title-icon {
+            color: var(--coklat);
+            font-size: 1.2rem;
+        }
+
+        .see-all {
+            color: var(--coklat);
+            text-decoration: none;
+            font-size: .86rem;
+            font-weight: 900;
+        }
+
+        .see-all:hover {
+            text-decoration: underline;
+            color: var(--coklat-tua);
+        }
+
+        .culture-today-img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 14px;
+            margin-bottom: 18px;
+            box-shadow: 0 10px 22px rgba(67, 43, 25, .10);
+        }
+
+        .culture-today-title {
+            font-size: 1.22rem;
+            font-weight: 900;
+            color: var(--coklat-tua);
+            margin-bottom: 8px;
+        }
+
+        .culture-today-text {
+            color: #5b4d45;
+            font-size: .94rem;
+            line-height: 1.65;
+            margin-bottom: 14px;
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag-item {
+            background: #f1dfc7;
+            border: 1px solid #e5cda9;
+            color: #6b4a38;
+            border-radius: 999px;
+            padding: 8px 12px;
+            font-size: .78rem;
+            font-weight: 900;
+        }
+
+        .activity-list {
+            display: grid;
+            gap: 18px;
+            padding-top: 6px;
+        }
+
+        .activity-item {
+            display: grid;
+            grid-template-columns: 46px 1fr auto;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .activity-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .activity-title {
+            color: #3b2a22;
+            font-size: .92rem;
+            font-weight: 900;
+            line-height: 1.35;
+            margin-bottom: 2px;
+        }
+
+        .activity-point {
+            color: #1f9c54;
+            font-size: .82rem;
+            font-weight: 900;
+        }
+
+        .activity-time {
+            text-align: right;
+            color: #8c7a6e;
+            font-size: .82rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .challenge-card {
+            background:
+                    linear-gradient(135deg, rgba(255, 248, 233, .96), rgba(247, 226, 195, .96)),
+                    url("/assets/images/ui/pattern.svg");
+            background-size: cover;
+            border-radius: 18px;
+            padding: 28px;
+            min-height: 246px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .challenge-card::after {
+            content: "";
+            position: absolute;
+            right: -14px;
+            top: 18px;
+            width: 124px;
+            height: 200px;
+            background: url("/assets/images/ui/ornamen-wayang.png") no-repeat right center;
+            background-size: contain;
+            opacity: .30;
+            pointer-events: none;
+        }
+
+        .challenge-sub {
+            position: relative;
+            z-index: 2;
+            color: #4f4038;
+            font-size: .9rem;
+            font-weight: 900;
+            margin-bottom: 12px;
+        }
+
+        .challenge-title {
+            position: relative;
+            z-index: 2;
+            font-size: 1.35rem;
+            line-height: 1.35;
+            font-weight: 900;
+            color: var(--coklat-tua);
+            margin-bottom: 16px;
+            max-width: 260px;
+        }
+
+        .challenge-desc {
+            position: relative;
+            z-index: 2;
+            color: #5d4d45;
+            font-size: .9rem;
+            line-height: 1.65;
+            max-width: 250px;
+            margin-bottom: 20px;
+        }
+
+        .progress-row {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .progress-track {
+            height: 10px;
+            border-radius: 999px;
+            background: #e6d6bd;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 60%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--coklat), var(--emas));
+        }
+
+        .progress-number {
+            font-size: .9rem;
+            font-weight: 900;
+            color: var(--coklat-tua);
+        }
+
+        .btn-challenge {
+            position: relative;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 22px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--coklat), #9b3d29);
+            color: white;
+            text-decoration: none;
+            font-weight: 900;
+            font-size: .9rem;
+            box-shadow: 0 12px 22px rgba(139, 74, 47, .18);
+        }
+
+        .btn-challenge:hover {
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .bottom-quote {
+            margin-top: 24px;
+            border: 1px solid rgba(230, 208, 183, .85);
+            border-radius: 18px;
+            background: rgba(255, 252, 246, .78);
+            box-shadow: 0 12px 30px rgba(67, 43, 25, .06);
+            padding: 22px 32px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            color: #3b2a22;
+            font-size: 1.12rem;
+            font-weight: 900;
+            letter-spacing: .01em;
+            text-align: center;
+        }
+
+        .bottom-quote span {
+            font-family: Georgia, "Times New Roman", serif;
+            color: rgba(139, 74, 47, .46);
+            font-size: 2.5rem;
+            line-height: .7;
+        }
+
+        @media (max-width: 1100px) {
+            .top-section,
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 650px) {
+            .dashboard-page {
+                width: min(100%, calc(100% - 20px));
+                margin-top: 22px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card {
+                grid-template-columns: 56px 1fr 16px;
+                padding: 18px;
+            }
+
+            .quote-card {
+                padding: 20px 20px 20px 58px;
+            }
+
+            .content-grid {
+                gap: 18px;
+            }
+
+            .panel-card {
+                padding: 18px;
+            }
+
+            .activity-item {
+                grid-template-columns: 42px 1fr;
+            }
+
+            .activity-time {
+                grid-column: 2;
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="dashboard-page">
+
+    <section class="top-section">
+
+        <div>
+            <h1 class="welcome-title">
+                Selamat Datang,
+                <span th:text="${user.username}">
+                    user
+                </span>! 👋
+            </h1>
+
+            <p class="welcome-desc">
+                Terus belajar, lestarikan budaya, dan banggakan Indonesia.
+            </p>
+        </div>
+
+        <div class="quote-card">
+            <p class="quote-text">
+                Budaya adalah jati diri bangsa, lestarikan hari ini, wariskan untuk negeri.
+            </p>
+
+            <div class="quote-source">
+                — LokaNusa
+            </div>
+        </div>
+
+    </section>
+
+    <section class="stats-grid">
+
+        <a href="/cultures" class="stat-card text-decoration-none">
+            <div class="stat-icon icon-book">
+                📖
+            </div>
+
+            <div>
+                <div class="stat-label">
+                    Materi Dipelajari
+                </div>
+
+                <div class="stat-number"
+                     th:text="${materiDipelajari}">
+                    0
+                </div>
+
+                <div class="stat-desc">
+                    Topik budaya
+                </div>
+            </div>
+        </a>
+
+        <a href="/quiz" class="stat-card text-decoration-none">
+            <div class="stat-icon icon-trophy">
+                🏆
+            </div>
+
+            <div>
+                <div class="stat-label">
+                    Quiz Selesai
+                </div>
+
+                <div class="stat-number"
+                     th:text="${quizSelesai}">
+                    0
+                </div>
+
+                <div class="stat-desc">
+                    Dari 20 quiz
+                </div>
+            </div>
+        </a>
+
+        <a href="/vocabularies" class="stat-card text-decoration-none">
+            <div class="stat-icon icon-fire">
+                ♨
+            </div>
+
+            <div>
+                <div class="stat-label">
+                    Streak Belajar
+                </div>
+
+                <div class="stat-number"
+                     th:text="${streakBelajar}">
+                    0
+                </div>
+
+                <div class="stat-desc">
+                    Dari <span th:text="${totalQuiz}">0</span> quiz
+                </div>
+
+            </div>
+
+        </a>
+
+        <a href="/profile" class="stat-card text-decoration-none">
+            <div class="stat-icon icon-star">
+                ☆
+            </div>
+
+            <div>
+                <div class="stat-label">
+                    Poin Budaya
+                </div>
+
+                <div class="stat-number"
+                     th:text="${poinBudaya}">
+                    0
+                </div>
+
+                <div class="stat-desc">
+                    Terus tingkatkan!
+                </div>
+            </div>
+        </a>
+
+    </section>
+
+    <section class="content-grid">
+
+        <div class="panel-card">
+
+            <div class="panel-header">
+                <h2 class="panel-title">
+                    <span class="panel-title-icon">🏛</span>
+                    Budaya Hari Ini
+                </h2>
+
+                <a href="/cultures" class="see-all">
+                    Lihat semua
+                </a>
+            </div>
+
+            <img th:if="${todayCulture != null and todayCulture.imagePath != null and !todayCulture.imagePath.isEmpty()}"
+                 th:src="${todayCulture.imagePath}"
+                 class="culture-today-img"
+                 alt="Budaya Hari Ini">
+
+            <img th:if="${todayCulture == null or todayCulture.imagePath == null or todayCulture.imagePath.isEmpty()}"
+                 src="/assets/images/culture/rumah-gadang.svg"
+                 class="culture-today-img"
+                 alt="Budaya Hari Ini">
+
+            <h3 class="culture-today-title"
+                th:text="${todayCulture != null ? todayCulture.title : 'Belum Ada Budaya'}">
+                Rumah Gadang
+            </h3>
+
+            <p class="culture-today-text"
+               th:text="${todayCulture != null ? todayCulture.description : 'Belum ada budaya yang disetujui.'}">
+                Rumah adat Minangkabau yang megah dan penuh filosofi.
+            </p>
+
+            <div class="tag-list">
+                <span class="tag-item">Arsitektur</span>
+                <span class="tag-item">Sumatera Barat</span>
+                <span class="tag-item">Warisan Budaya</span>
+            </div>
+
+        </div>
+
+        <div class="panel-card">
+
+            <div class="panel-header">
+                <h2 class="panel-title">
+                    <span class="panel-title-icon">🕘</span>
+                    Aktivitas Terbaru
+                </h2>
+
+                <a href="/quiz/history" class="see-all">
+                    Lihat semua
+                </a>
+            </div>
+
+            <div class="activity-list"
+                 th:if="${recentAttempts != null and !#lists.isEmpty(recentAttempts)}">
+
+                <div class="activity-item"
+                     th:each="attempt : ${recentAttempts}">
+
+                    <div class="activity-icon icon-star">
+                        🏆
+                    </div>
+
+                    <div>
+                        <div class="activity-title">
+                            Menyelesaikan quiz
+                            <span th:if="${attempt.quizLevel != null}"
+                                  th:text="${attempt.quizLevel.title}">
+                    Quiz Budaya
+                </span>
+                        </div>
+
+                        <div class="activity-point">
+                            +
+                            <span th:text="${attempt.score * 10}">
+                    0
+                </span>
+                            poin
+                        </div>
+                    </div>
+
+                    <div class="activity-time">
+            <span th:if="${attempt.attemptedAt != null}"
+                  th:text="${#temporals.format(attempt.attemptedAt, 'dd MMM')}">
+                Hari ini
+            </span>
+
+                        <span th:if="${attempt.attemptedAt == null}">
+                Terbaru
+            </span>
+
+                        <br>
+
+                        <span class="activity-point">
+                +
+                <span th:text="${attempt.score * 10}">
+                    0
+                </span>
+                poin
+            </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="activity-list"
+                 th:if="${recentAttempts == null or #lists.isEmpty(recentAttempts)}">
+
+                <div class="activity-item">
+                    <div class="activity-icon icon-fire">
+                        📚
+                    </div>
+
+                    <div>
+                        <div class="activity-title">
+                            Belum ada aktivitas
+                        </div>
+
+                        <div class="activity-point">
+                            Kerjakan quiz untuk menambah aktivitas.
+                        </div>
+                    </div>
+
+                    <div class="activity-time">
+                        -
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="panel-card">
+
+            <div class="panel-header">
+                <h2 class="panel-title">
+                    <span class="panel-title-icon">⚑</span>
+                    Tantangan Budaya
+                </h2>
+            </div>
+
+            <div class="challenge-card">
+
+                <div class="challenge-sub">
+                    Tantangan Mingguan
+                </div>
+
+                <h3 class="challenge-title">
+                    Selesaikan
+                    <span th:text="${challengeTarget}">
+        10
+    </span>
+                    Quiz Budaya
+                </h3>
+
+                <p class="challenge-desc">
+                    Kamu sudah menyelesaikan
+                    <span th:text="${quizSelesai}">
+                        0
+                    </span>
+                    quiz. Sisa
+                    <span th:text="${challengeLeft}">
+                        0
+                     </span>
+                    quiz lagi untuk menyelesaikan tantangan.
+                </p>
+
+                <div class="progress-row">
+                    <div class="progress-track">
+                        <div class="progress-fill"
+                             th:style="'width:' + ${challengeProgress} + '%'">
+                        </div>
+                    </div>
+
+                    <div class="progress-number"
+                         th:text="${challengeProgress + '%'}">
+                        0%
+                    </div>
+                </div>
+
+                <a href="/quiz" class="btn-challenge">
+                    Lanjutkan Tantangan
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="bottom-quote">
+        <span>“</span>
+        Mari bersama-sama melestarikan budaya Indonesia untuk generasi mendatang.
+    </section>
+
+</main>
+
+</body>
+</html>

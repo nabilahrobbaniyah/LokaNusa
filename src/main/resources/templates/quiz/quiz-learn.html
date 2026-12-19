@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Materi Quiz - LokaNusa</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="icon"
+          type="image/png"
+          href="/assets/images/logo/logo-baru-lokanusa.png">
+
+    <style>
+        :root {
+            --coklat: #8b4a2f;
+            --coklat-tua: #3a241c;
+            --emas: #c99532;
+            --cream: #fff7ea;
+            --cream-card: rgba(255, 252, 246, .90);
+            --teks: #2a1d18;
+            --muted: #746157;
+            --line: #e6d0b7;
+            --shadow: 0 18px 45px rgba(67, 43, 25, .10);
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: var(--teks);
+            background:
+                    radial-gradient(circle at top left, rgba(201, 149, 50, .11), transparent 28%),
+                    linear-gradient(180deg, #fff8ee 0%, #fffdf7 48%, #fff8ee 100%);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            left: -130px;
+            top: 130px;
+            width: 400px;
+            height: 540px;
+            background: url("/assets/images/ui/mandala-kiri.png") no-repeat left center;
+            background-size: contain;
+            opacity: .18;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            right: -105px;
+            bottom: 60px;
+            width: 430px;
+            height: 430px;
+            background: url("/assets/images/ui/mandala-kanan.png") no-repeat right center;
+            background-size: contain;
+            opacity: .18;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .lok-menu a[href="/quiz"] {
+            color: var(--coklat) !important;
+            border-bottom: 3px solid var(--coklat);
+            border-radius: 0 !important;
+        }
+
+        .learn-page {
+            position: relative;
+            z-index: 2;
+            width: min(1260px, calc(100% - 44px));
+            margin: 48px auto 80px;
+        }
+
+        .learn-card {
+            border: 1px solid rgba(230, 208, 183, .90);
+            border-radius: 26px;
+            background:
+                    linear-gradient(90deg, rgba(255, 252, 246, .97), rgba(255, 246, 231, .78)),
+                    url("/assets/images/ui/ornamen-candi-gunung.png");
+            background-repeat: no-repeat;
+            background-position: right 210px bottom 60px;
+            background-size: 500px auto;
+            box-shadow: var(--shadow);
+            padding: 62px 58px 42px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .learn-card::before {
+            content: "";
+            position: absolute;
+            right: 42px;
+            top: 70px;
+            width: 310px;
+            height: 380px;
+            background: url("/assets/images/ui/ornamen-wayang.png") no-repeat right center;
+            background-size: contain;
+            opacity: .45;
+            pointer-events: none;
+        }
+
+        .learn-card::after {
+            content: "";
+            position: absolute;
+            right: 68px;
+            top: 46px;
+            width: 240px;
+            height: 100px;
+            background: url("/assets/images/ui/awan-garis.png") no-repeat center;
+            background-size: contain;
+            opacity: .28;
+            pointer-events: none;
+        }
+
+        .learn-content {
+            position: relative;
+            z-index: 2;
+            max-width: 680px;
+        }
+
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--coklat);
+            text-transform: uppercase;
+            letter-spacing: .12em;
+            font-size: .84rem;
+            font-weight: 950;
+            margin-bottom: 24px;
+        }
+
+        .eyebrow-icon {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background: #f2e4cf;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--coklat);
+            font-size: .9rem;
+        }
+
+        .learn-title {
+            font-size: clamp(2.7rem, 6vw, 4.8rem);
+            line-height: 1.08;
+            font-weight: 950;
+            letter-spacing: -.065em;
+            color: #24211f;
+            margin: 0 0 30px;
+        }
+
+        .learn-desc {
+            color: #47403b;
+            font-size: 1.15rem;
+            line-height: 1.8;
+            font-weight: 650;
+            max-width: 620px;
+            margin: 0 0 42px;
+        }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            max-width: 650px;
+            margin-bottom: 34px;
+        }
+
+        .info-box {
+            min-height: 86px;
+            border-radius: 18px;
+            border: 1px solid rgba(230, 208, 183, .76);
+            background: rgba(255, 250, 243, .70);
+            box-shadow: 0 10px 22px rgba(67, 43, 25, .06);
+            display: grid;
+            grid-template-columns: 56px 1fr;
+            gap: 12px;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .info-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            background: #f2e4cf;
+            color: var(--coklat);
+            font-size: 1.4rem;
+            font-weight: 900;
+        }
+
+        .info-main {
+            color: #2a211c;
+            font-size: 1.15rem;
+            font-weight: 950;
+            line-height: 1.1;
+            margin-bottom: 5px;
+        }
+
+        .info-sub {
+            color: #6a5e58;
+            font-size: .88rem;
+            font-weight: 750;
+        }
+
+        .start-panel {
+            position: relative;
+            z-index: 2;
+            margin-top: 28px;
+            border-radius: 24px;
+            background: rgba(255, 248, 235, .84);
+            border: 1px solid rgba(230, 208, 183, .74);
+            box-shadow: 0 14px 30px rgba(67, 43, 25, .06);
+            padding: 34px;
+            display: grid;
+            grid-template-columns: 86px 1fr 310px;
+            gap: 28px;
+            align-items: center;
+        }
+
+        .start-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--emas), #a76410);
+            color: white;
+            display: grid;
+            place-items: center;
+            font-size: 2rem;
+            font-weight: 950;
+            box-shadow: 0 14px 28px rgba(201, 149, 50, .20);
+        }
+
+        .start-title {
+            font-size: 1.65rem;
+            font-weight: 950;
+            color: #2a211c;
+            margin: 0 0 8px;
+        }
+
+        .start-desc {
+            color: #423a35;
+            font-size: 1.08rem;
+            font-weight: 650;
+            line-height: 1.65;
+            margin: 0;
+        }
+
+        .start-btn {
+            min-height: 72px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #9b5516, #7d3c17);
+            color: white;
+            text-decoration: none;
+            font-size: 1.35rem;
+            font-weight: 950;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            box-shadow: 0 16px 32px rgba(139, 74, 47, .22);
+        }
+
+        .start-btn:hover {
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .material-box {
+            display: none;
+        }
+
+        @media (max-width: 1000px) {
+            .learn-card {
+                background-position: right -80px bottom 70px;
+                background-size: 420px auto;
+            }
+
+            .learn-card::before {
+                right: -40px;
+                opacity: .24;
+            }
+
+            .start-panel {
+                grid-template-columns: 72px 1fr;
+            }
+
+            .start-btn {
+                grid-column: 1 / 3;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .learn-page {
+                width: min(100%, calc(100% - 22px));
+                margin-top: 28px;
+            }
+
+            .learn-card {
+                padding: 40px 24px 28px;
+                background-size: 300px auto;
+                background-position: right -100px top 120px;
+            }
+
+            .learn-card::before {
+                display: none;
+            }
+
+            .info-row {
+                grid-template-columns: 1fr;
+            }
+
+            .start-panel {
+                grid-template-columns: 1fr;
+                padding: 26px;
+                text-align: center;
+            }
+
+            .start-icon {
+                margin: 0 auto;
+            }
+
+            .start-btn {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="learn-page">
+
+    <section class="learn-card">
+
+        <div class="learn-content">
+
+            <div class="eyebrow">
+                <span class="eyebrow-icon">▣</span>
+                Uji Pengetahuan Budayamu
+            </div>
+
+            <h1 class="learn-title">
+                Uji Pengetahuan Budayamu
+            </h1>
+
+            <p class="learn-desc">
+                Jawab pertanyaan di bawah ini untuk menguji seberapa baik
+                pemahamanmu tentang kekayaan budaya Nusantara.
+            </p>
+
+            <div class="info-row">
+
+                <div class="info-box">
+                    <div class="info-icon">▤</div>
+
+                    <div>
+                        <div class="info-main">
+                            <span th:text="${questions != null ? questions.size() : 5}">5</span>
+                            Soal
+                        </div>
+
+                        <div class="info-sub">
+                            Pilihan Ganda
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-icon">◷</div>
+
+                    <div>
+                        <div class="info-main">
+                            10 Menit
+                        </div>
+
+                        <div class="info-sub">
+                            Estimasi Waktu
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-icon">☆</div>
+
+                    <div>
+                        <div class="info-main">
+                            10 Poin
+                        </div>
+
+                        <div class="info-sub">
+                            Poin Maksimal
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <section class="start-panel">
+
+            <div class="start-icon">
+                ☆
+            </div>
+
+            <div>
+                <h2 class="start-title">
+                    Siap untuk belajar?
+                </h2>
+
+                <p class="start-desc">
+                    Pahami materi terlebih dahulu, lalu uji pemahamanmu
+                    di quiz interaktif.
+                </p>
+            </div>
+
+            <a class="start-btn"
+               th:href="@{/quiz/levels/{id}/play(id=${level.id})}">
+                Mulai Quiz
+                <span>→</span>
+            </a>
+
+        </section>
+
+    </section>
+
+</main>
+
+</body>
+</html>

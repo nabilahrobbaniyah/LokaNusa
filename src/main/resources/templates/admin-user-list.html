@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Kelola User</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: body}">
+</div>
+
+<div class="container py-5">
+
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <h3>
+                Kelola User
+            </h3>
+
+            <table class="table">
+
+                <thead>
+
+                <tr>
+
+                    <th>Username</th>
+
+                    <th>Email</th>
+
+                    <th>Role</th>
+
+                    <th>Status</th>
+
+                    <th>Aksi</th>
+
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr th:each="user : ${users}">
+
+                    <td th:text="${user.username}">
+                    </td>
+
+                    <td th:text="${user.email}">
+                    </td>
+
+                    <td th:text="${user.role}">
+                    </td>
+
+                    <td>
+
+                        <span class="badge bg-success"
+                              th:if="${user.isBlocked == null || !user.isBlocked}">
+
+                            Aktif
+
+                        </span>
+
+                        <span class="badge bg-danger"
+                              th:if="${user.isBlocked != null && user.isBlocked}">
+
+                            Diblokir
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <form
+                                th:if="${user.isBlocked == null || !user.isBlocked}"
+                                method="post"
+                                th:action="@{/admin/users/{id}/block(id=${user.id})}">
+
+                            <button
+                                    class="btn btn-danger btn-sm">
+
+                                Blokir
+
+                            </button>
+
+                        </form>
+
+                        <form
+                                th:if="${user.isBlocked != null && user.isBlocked}"
+                                method="post"
+                                th:action="@{/admin/users/{id}/unblock(id=${user.id})}">
+
+                            <button
+                                    class="btn btn-success btn-sm">
+
+                                Aktifkan
+
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

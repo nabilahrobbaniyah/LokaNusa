@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Edit Soal</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}">
+</div>
+
+<div class="container py-5">
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body">
+
+            <h2 class="mb-4">
+                Edit Soal
+            </h2>
+
+            <form th:action="@{/quiz/questions/{id}/edit(id=${question.id})}"
+                  method="post">
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Pertanyaan
+                    </label>
+
+                    <textarea
+                            class="form-control"
+                            rows="3"
+                            name="question"
+                            th:text="${question.question}">
+                    </textarea>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Opsi A
+                    </label>
+
+                    <input
+                            type="text"
+                            class="form-control"
+                            name="optionA"
+                            th:value="${question.optionA}">
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Opsi B
+                    </label>
+
+                    <input
+                            type="text"
+                            class="form-control"
+                            name="optionB"
+                            th:value="${question.optionB}">
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Opsi C
+                    </label>
+
+                    <input
+                            type="text"
+                            class="form-control"
+                            name="optionC"
+                            th:value="${question.optionC}">
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Opsi D
+                    </label>
+
+                    <input
+                            type="text"
+                            class="form-control"
+                            name="optionD"
+                            th:value="${question.optionD}">
+
+                </div>
+
+                <div class="mb-4">
+
+                    <label class="form-label">
+                        Jawaban Benar
+                    </label>
+
+                    <select
+                            name="correctAnswer"
+                            class="form-select">
+
+                        <option value="A"
+                                th:selected="${question.correctAnswer == 'A'}">
+                            A
+                        </option>
+
+                        <option value="B"
+                                th:selected="${question.correctAnswer == 'B'}">
+                            B
+                        </option>
+
+                        <option value="C"
+                                th:selected="${question.correctAnswer == 'C'}">
+                            C
+                        </option>
+
+                        <option value="D"
+                                th:selected="${question.correctAnswer == 'D'}">
+                            D
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <button
+                        type="submit"
+                        class="btn btn-primary">
+
+                    Simpan Perubahan
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

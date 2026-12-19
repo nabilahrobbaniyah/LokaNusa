@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Profil - LokaNusa</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="icon"
+          type="image/png"
+          href="/assets/images/logo/logo-baru-lokanusa.png.png">
+
+    <style>
+        :root {
+            --coklat: #8b4a2f;
+            --coklat-tua: #3a241c;
+            --emas: #c99532;
+            --cream: #fff7ea;
+            --cream-card: rgba(255, 252, 246, .88);
+            --teks: #2a1d18;
+            --muted: #746157;
+            --line: #e6d0b7;
+            --shadow: 0 18px 45px rgba(67, 43, 25, .10);
+        }
+
+        body {
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background:
+                    radial-gradient(circle at top left, rgba(201, 149, 50, .10), transparent 28%),
+                    linear-gradient(180deg, #fff8ee 0%, #f7ead8 55%, #fffaf2 100%);
+            color: var(--teks);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            left: -130px;
+            top: 80px;
+            width: 420px;
+            height: 520px;
+            background: url("/assets/images/ui/profile-ornamen-kiri.png") no-repeat left top;
+            background-size: contain;
+            opacity: .18;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            right: -135px;
+            top: 170px;
+            width: 430px;
+            height: 560px;
+            background: url("/assets/images/ui/profile-ornamen-kanan.png") no-repeat right top;
+            background-size: contain;
+            opacity: .18;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .lok-menu a[href="/profile"] {
+            color: var(--coklat) !important;
+            border-bottom: 3px solid var(--coklat);
+            border-radius: 0 !important;
+        }
+
+        .profile-page {
+            width: min(1080px, calc(100% - 40px));
+            margin: 38px auto 70px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .profile-shell {
+            border: 1px solid rgba(230, 208, 183, .90);
+            border-radius: 22px;
+            background:
+                    linear-gradient(135deg, rgba(255, 252, 246, .94), rgba(255, 248, 238, .94)),
+                    url("/assets/images/ui/latar-belakang-seni-asia.png");
+            background-size: cover;
+            background-position: center;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .profile-shell::after {
+            content: "";
+            position: absolute;
+            right: 34px;
+            top: 42px;
+            width: 92px;
+            height: 92px;
+            background: url("/assets/images/ui/profile-dot-pattern.png") no-repeat center;
+            background-size: contain;
+            opacity: .58;
+            pointer-events: none;
+        }
+
+        .profile-hero {
+            padding: 44px 44px 34px;
+            display: grid;
+            grid-template-columns: 210px 1fr 150px;
+            gap: 34px;
+            align-items: start;
+            border-bottom: 1px solid rgba(230, 208, 183, .80);
+        }
+
+        .avatar-wrap {
+            position: relative;
+            width: 180px;
+            height: 180px;
+        }
+
+        .profile-avatar {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #f1dfc7;
+            box-shadow: 0 16px 35px rgba(67, 43, 25, .12);
+            background: #f4efe7;
+        }
+
+        .camera-btn {
+            position: absolute;
+            right: 10px;
+            bottom: 20px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, var(--emas), var(--coklat));
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 10px 22px rgba(139, 74, 47, .22);
+        }
+
+        .hidden-file {
+            display: none;
+        }
+
+        .profile-name {
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            font-weight: 900;
+            letter-spacing: -.05em;
+            color: var(--coklat-tua);
+            margin: 4px 0 8px;
+        }
+
+        .profile-email {
+            color: #5f5048;
+            font-size: 1.12rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--emas), var(--coklat));
+            color: white;
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: .78rem;
+            font-weight: 900;
+            margin-bottom: 22px;
+            text-transform: uppercase;
+        }
+
+        .profile-bio {
+            color: #4f4038;
+            font-size: 1.02rem;
+            font-weight: 600;
+            margin-bottom: 26px;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0;
+            max-width: 700px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 0 22px;
+            border-right: 1px solid rgba(218, 197, 172, .95);
+        }
+
+        .stat-item:first-child {
+            padding-left: 0;
+        }
+
+        .stat-item:last-child {
+            border-right: none;
+        }
+
+        .stat-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 6px;
+            background: #f2e4cf;
+            color: var(--coklat);
+            font-size: 1rem;
+        }
+
+        .stat-number {
+            font-weight: 900;
+            color: var(--coklat-tua);
+            font-size: 1.32rem;
+            line-height: 1.1;
+        }
+
+        .stat-label {
+            color: #6f625a;
+            font-size: .88rem;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .edit-main-btn {
+            position: relative;
+            z-index: 2;
+            border: 1px solid #b99b7d;
+            color: var(--coklat-tua);
+            background: rgba(255, 255, 255, .62);
+            border-radius: 10px;
+            padding: 12px 22px;
+            font-weight: 900;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .edit-main-btn:hover {
+            color: var(--coklat);
+            background: #fff7ea;
+        }
+
+        .profile-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border-bottom: 1px solid rgba(230, 208, 183, .80);
+        }
+
+        .tab-item {
+            padding: 20px;
+            text-align: center;
+            font-weight: 900;
+            color: #665b55;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+        }
+
+        .tab-item.active {
+            color: var(--coklat-tua);
+            border-bottom-color: var(--coklat);
+        }
+
+        .tab-icon {
+            color: var(--coklat);
+            margin-right: 8px;
+        }
+
+        .profile-body {
+            padding: 34px 28px 28px;
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 24px;
+        }
+
+        .info-card {
+            border: 1px solid rgba(230, 208, 183, .90);
+            border-radius: 18px;
+            background: rgba(255, 255, 255, .55);
+            padding: 24px;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: var(--coklat-tua);
+            margin-bottom: 18px;
+        }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: 44px 190px 1fr;
+            gap: 14px;
+            align-items: center;
+            padding: 13px 0;
+            border-bottom: 1px solid rgba(230, 208, 183, .66);
+        }
+
+        .info-row:last-of-type {
+            border-bottom: none;
+        }
+
+        .info-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #f2e4cf;
+            color: var(--coklat);
+            display: grid;
+            place-items: center;
+        }
+
+        .info-label {
+            font-weight: 900;
+            color: #4a3a33;
+        }
+
+        .info-value {
+            color: #5e5048;
+            font-weight: 600;
+            min-width: 0;
+            word-break: break-word;
+        }
+
+        .edit-info-btn,
+        .upload-btn {
+            margin-top: 24px;
+            border: 1px solid #b99b7d;
+            color: var(--coklat-tua);
+            background: rgba(255, 255, 255, .62);
+            border-radius: 10px;
+            padding: 12px 22px;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .edit-info-btn:hover,
+        .upload-btn:hover {
+            background: var(--coklat);
+            color: white;
+        }
+
+        .photo-card {
+            text-align: center;
+        }
+
+        .photo-preview {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #f1dfc7;
+            background: #f4efe7;
+            margin: 10px auto 18px;
+            display: block;
+        }
+
+        .upload-note {
+            color: var(--muted);
+            font-size: .9rem;
+            font-weight: 700;
+            margin-top: 12px;
+        }
+
+        .security-card {
+            margin-top: 18px;
+        }
+
+        .security-row {
+            display: grid;
+            grid-template-columns: 38px 1fr 20px;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(230, 208, 183, .66);
+            color: #4a3a33;
+            text-decoration: none;
+            font-weight: 800;
+        }
+
+        .security-row:last-child {
+            border-bottom: none;
+        }
+
+        .security-row:hover {
+            color: var(--coklat);
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .achievement-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .achievement-card {
+            border: 1px solid rgba(230, 208, 183, .90);
+            border-radius: 18px;
+            background: rgba(255, 255, 255, .55);
+            padding: 22px;
+            text-align: center;
+        }
+
+        .achievement-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            margin: 0 auto 12px;
+            display: grid;
+            place-items: center;
+            background: #f2e4cf;
+            color: var(--coklat);
+            font-size: 1.5rem;
+        }
+
+        .achievement-card h3 {
+            font-size: 1rem;
+            font-weight: 900;
+            color: var(--coklat-tua);
+        }
+
+        .achievement-card p {
+            color: var(--muted);
+            font-size: .88rem;
+            margin: 0;
+        }
+
+        .activity-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .activity-row {
+            display: grid;
+            grid-template-columns: 44px 1fr auto;
+            gap: 14px;
+            align-items: center;
+            padding: 14px;
+            border: 1px solid rgba(230, 208, 183, .80);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .55);
+        }
+
+        .activity-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            background: #f2e4cf;
+            color: var(--coklat);
+        }
+
+        .activity-title {
+            font-weight: 900;
+            color: var(--coklat-tua);
+        }
+
+        .activity-desc {
+            color: var(--muted);
+            font-size: .88rem;
+        }
+
+        .activity-time {
+            color: var(--muted);
+            font-size: .85rem;
+            font-weight: 700;
+        }
+
+        .empty-profile {
+            border: 1px dashed var(--line);
+            border-radius: 16px;
+            padding: 24px;
+            background: rgba(255, 255, 255, .55);
+            color: var(--muted);
+            font-weight: 800;
+            text-align: center;
+        }
+
+        .edit-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(58, 36, 28, .45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 9999;
+        }
+
+        .edit-modal.show {
+            display: flex;
+        }
+
+        .edit-modal-card {
+            width: min(560px, 100%);
+            border-radius: 22px;
+            border: 1px solid var(--line);
+            background: #fffaf3;
+            box-shadow: 0 24px 60px rgba(58, 36, 28, .22);
+            padding: 26px;
+        }
+
+        .edit-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .edit-modal-header h2 {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--coklat-tua);
+            margin: 0;
+        }
+
+        .edit-modal-header button {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: white;
+            color: var(--coklat);
+            font-size: 1.3rem;
+            font-weight: 900;
+        }
+
+        .form-label {
+            font-weight: 900;
+            color: var(--coklat-tua);
+        }
+
+        .form-control {
+            width: 100%;
+            min-height: 44px;
+            border: 1px solid #ded2c4;
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 15px;
+            color: #4b3b35;
+            background: #fffdf8;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: #8b4a2f;
+            box-shadow: 0 0 0 3px rgba(139, 74, 47, 0.12);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+        }
+
+        .btn-cancel,
+        .btn-save {
+            border-radius: 999px;
+            padding: 11px 20px;
+            font-weight: 900;
+        }
+
+        .btn-cancel {
+            border: 1px solid var(--line);
+            background: white;
+            color: var(--coklat);
+        }
+
+        .btn-save {
+            border: none;
+            background: linear-gradient(135deg, var(--coklat), var(--coklat-tua));
+            color: white;
+        }
+
+        @media (max-width: 1000px) {
+            .profile-hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .avatar-wrap {
+                margin: 0 auto;
+            }
+
+            .profile-stats {
+                margin: 0 auto;
+            }
+
+            .profile-body {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 800px) {
+            .achievement-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .activity-row {
+                grid-template-columns: 44px 1fr;
+            }
+
+            .activity-time {
+                grid-column: 2;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .profile-page {
+                width: min(100%, calc(100% - 20px));
+                margin-top: 22px;
+            }
+
+            .profile-hero {
+                padding: 28px 18px;
+            }
+
+            .profile-tabs {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .tab-item {
+                padding: 16px 8px;
+                font-size: .9rem;
+            }
+
+            .profile-stats {
+                grid-template-columns: 1fr;
+                gap: 18px 0;
+            }
+
+            .info-row {
+                grid-template-columns: 38px 135px minmax(0, 1fr);
+                gap: 10px;
+            }
+
+            .info-value {
+                grid-column: auto;
+                min-width: 0;
+                word-break: break-word;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="profile-page">
+
+    <section class="profile-shell">
+
+        <div class="profile-hero">
+
+            <form class="avatar-wrap"
+                  method="post"
+                  enctype="multipart/form-data"
+                  action="/profile/upload">
+
+                <img th:if="${user.profilePicture != null}"
+                     th:src="@{'/uploads/profiles/' + ${user.profilePicture}}"
+                     class="profile-avatar"
+                     alt="Foto Profil">
+
+                <img th:if="${user.profilePicture == null}"
+                     src="/assets/images/ui/profile-default-avatar.png"
+                     class="profile-avatar"
+                     alt="Default Profil">
+
+                <label for="imageInput"
+                       class="camera-btn">
+                    📷
+                </label>
+
+                <input id="imageInput"
+                       class="hidden-file"
+                       type="file"
+                       name="image"
+                       accept="image/*"
+                       onchange="this.form.submit()">
+            </form>
+
+            <div>
+                <h1 class="profile-name"
+                    th:text="${user.fullName != null and !#strings.isEmpty(user.fullName) ? user.fullName : user.username}">
+                    username
+                </h1>
+
+                <div class="profile-email"
+                     th:text="${user.email}">
+                    email@gmail.com
+                </div>
+
+                <span class="role-badge"
+                      th:text="${user.role}">
+                    USER
+                </span>
+
+                <p class="profile-bio"
+                   th:text="${user.bio != null and !#strings.isEmpty(user.bio) ? user.bio : 'Pecinta budaya Indonesia dan senang belajar hal baru ✨'}">
+                    Pecinta budaya Indonesia dan senang belajar hal baru ✨
+                </p>
+
+                <div class="profile-stats">
+
+                    <div class="stat-item">
+                        <div class="stat-icon">🏆</div>
+
+                        <div class="stat-number"
+                             th:text="${achievementCount}">
+                            0
+                        </div>
+
+                        <div class="stat-label">
+                            Pencapaian
+                        </div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="stat-icon">📖</div>
+
+                        <div class="stat-number"
+                             th:text="${quizDoneCount}">
+                            0
+                        </div>
+
+                        <div class="stat-label">
+                            Quiz Selesai
+                        </div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="stat-icon">💬</div>
+
+                        <div class="stat-number"
+                             th:text="${commentCount}">
+                            0
+                        </div>
+
+                        <div class="stat-label">
+                            Komentar
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+
+            <div>
+                <button type="button"
+                        class="edit-main-btn"
+                        onclick="openEditModal()">
+                    ✎ Edit Profil
+                </button>
+            </div>
+
+        </div>
+
+        <div class="profile-tabs">
+
+            <div class="tab-item active"
+                 data-tab="informasi">
+                <span class="tab-icon">👤</span>
+                <span>Informasi</span>
+            </div>
+
+            <div class="tab-item"
+                 data-tab="pencapaian">
+                <span class="tab-icon">🏆</span>
+                <span>Pencapaian</span>
+            </div>
+
+            <div class="tab-item"
+                 data-tab="aktivitas">
+                <span class="tab-icon">↺</span>
+                <span>Aktivitas</span>
+            </div>
+
+        </div>
+
+        <div class="profile-body">
+
+            <div class="tab-panel active"
+                 id="informasi">
+
+                <div class="info-card">
+
+                    <h2 class="card-title">
+                        Informasi Pribadi
+                    </h2>
+
+                    <div class="info-row">
+                        <div class="info-icon">👤</div>
+
+                        <div class="info-label">
+                            Nama Lengkap
+                        </div>
+
+                        <div class="info-value"
+                             th:text="${user.fullName != null and !#strings.isEmpty(user.fullName) ? user.fullName : user.username}">
+                            Nama Lengkap
+                        </div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="info-icon">👥</div>
+
+                        <div class="info-label">
+                            Username
+                        </div>
+
+                        <div class="info-value"
+                             th:text="${user.username}">
+                            Username
+                        </div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="info-icon">✉</div>
+
+                        <div class="info-label">
+                            Email
+                        </div>
+
+                        <div class="info-value"
+                             th:text="${user.email}">
+                            email@gmail.com
+                        </div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="info-icon">📅</div>
+
+                        <div class="info-label">
+                            Tanggal Bergabung
+                        </div>
+
+                        <div class="info-value"
+                             th:text="${user.createdAt != null ? #temporals.format(user.createdAt, 'dd MMMM yyyy') : '-'}">
+                            23 Juni 2026
+                        </div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="info-icon">📝</div>
+
+                        <div class="info-label">
+                            Bio
+                        </div>
+
+                        <div class="info-value"
+                             th:text="${user.bio != null and !#strings.isEmpty(user.bio) ? user.bio : 'Belum ada bio.'}">
+                            Bio
+                        </div>
+                    </div>
+
+                    <button class="edit-info-btn"
+                            type="button"
+                            onclick="openEditModal()">
+                        ✎ Edit Informasi
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="tab-panel"
+                 id="pencapaian">
+
+                <div class="info-card">
+
+                    <h2 class="card-title">
+                        Pencapaian
+                    </h2>
+
+                    <div class="achievement-grid"
+                         th:if="${achievements != null and !#lists.isEmpty(achievements)}">
+
+                        <div class="achievement-card"
+                             th:each="item : ${achievements}">
+
+                            <div class="achievement-icon">
+                                🏆
+                            </div>
+
+                            <h3 th:text="${item.achievement.title}">
+                                Nama Achievement
+                            </h3>
+
+                            <p th:text="${item.achievement.description}">
+                                Deskripsi achievement.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="empty-profile"
+                         th:if="${achievements == null or #lists.isEmpty(achievements)}">
+                        Belum ada pencapaian. Selesaikan quiz untuk mendapatkan achievement.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="tab-panel"
+                 id="aktivitas">
+
+                <div class="info-card">
+
+                    <h2 class="card-title">
+                        Aktivitas Terbaru
+                    </h2>
+
+                    <div class="activity-list"
+                         th:if="${recentAttempts != null and !#lists.isEmpty(recentAttempts)}">
+
+                        <div class="activity-row"
+                             th:each="attempt : ${recentAttempts}">
+
+                            <div class="activity-icon">🏆</div>
+
+                            <div>
+                                <div class="activity-title">
+                                    Mengerjakan quiz
+                                    <span th:if="${attempt.quizLevel != null}"
+                                          th:text="${attempt.quizLevel.title}">
+                                        Nama Quiz
+                                    </span>
+                                </div>
+
+                                <div class="activity-desc">
+                                    Skor:
+                                    <span th:text="${attempt.score}">0</span>
+                                    /
+                                    <span th:text="${attempt.totalQuestions}">0</span>
+
+                                    <span th:if="${attempt.passed == true}">
+                                        · Lulus
+                                    </span>
+
+                                    <span th:if="${attempt.passed == false}">
+                                        · Belum lulus
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="activity-time">
+                                Quiz
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="activity-list mt-3"
+                         th:if="${recentComments != null and !#lists.isEmpty(recentComments)}">
+
+                        <div class="activity-row"
+                             th:each="comment : ${recentComments}">
+
+                            <div class="activity-icon">💬</div>
+
+                            <div>
+                                <div class="activity-title">
+                                    Menulis komentar forum
+                                </div>
+
+                                <div class="activity-desc"
+                                     th:text="${comment.content}">
+                                    Isi komentar
+                                </div>
+                            </div>
+
+                            <div class="activity-time"
+                                 th:text="${comment.createdAt != null ? #temporals.format(comment.createdAt, 'dd MMM yyyy') : '-'}">
+                                -
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="empty-profile"
+                         th:if="${(recentAttempts == null or #lists.isEmpty(recentAttempts))
+                    and (recentComments == null or #lists.isEmpty(recentComments))}">
+                        Belum ada aktivitas.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div>
+
+                <div class="info-card photo-card">
+
+                    <h2 class="card-title text-start">
+                        Foto Profil
+                    </h2>
+
+                    <img th:if="${user.profilePicture != null}"
+                         th:src="@{'/uploads/profiles/' + ${user.profilePicture}}"
+                         class="photo-preview"
+                         alt="Foto Profil">
+
+                    <img th:if="${user.profilePicture == null}"
+                         src="/assets/images/ui/profile-default-avatar.png"
+                         class="photo-preview"
+                         alt="Default Profil">
+
+                    <form method="post"
+                          enctype="multipart/form-data"
+                          action="/profile/upload">
+
+                        <label for="photoUpload"
+                               class="upload-btn">
+                            ☁ Ubah Foto
+                        </label>
+
+                        <input id="photoUpload"
+                               class="hidden-file"
+                               type="file"
+                               name="image"
+                               accept="image/*"
+                               onchange="this.form.submit()">
+
+                    </form>
+
+                    <div class="upload-note">
+                        JPG, PNG (maks. 5MB)
+                    </div>
+
+                </div>
+
+                <div class="info-card security-card">
+
+                    <h2 class="card-title">
+                        Keamanan Akun
+                    </h2>
+
+                    <a href="/profile/change-password"
+                       class="security-row">
+                        <span class="info-icon">🔒</span>
+                        <span>Ubah Password</span>
+                        <span>›</span>
+                    </a>
+
+                    <a href="/auth/logout"
+                       class="security-row">
+                        <span class="info-icon">↪</span>
+                        <span>Logout Akun</span>
+                        <span>›</span>
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="edit-modal"
+             id="editModal">
+
+            <div class="edit-modal-card">
+
+                <div class="edit-modal-header">
+                    <h2>Edit Informasi Profil</h2>
+
+                    <button type="button"
+                            onclick="closeEditModal()">
+                        ×
+                    </button>
+                </div>
+
+                <form action="/profile/update"
+                      method="post">
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Nama Lengkap
+                        </label>
+
+                        <input type="text"
+                               name="fullName"
+                               class="form-control"
+                               th:value="${user.fullName != null and !#strings.isEmpty(user.fullName) ? user.fullName : ''}"
+                               placeholder="Masukkan nama lengkap">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Username
+                        </label>
+
+                        <input type="text"
+                               name="username"
+                               class="form-control"
+                               th:value="${user.username}"
+                               required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Email
+                        </label>
+
+                        <input type="email"
+                               name="email"
+                               class="form-control"
+                               th:value="${user.email}"
+                               required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">
+                            Bio
+                        </label>
+
+                        <textarea name="bio"
+                                  class="form-control"
+                                  rows="4"
+                                  placeholder="Tulis bio singkat kamu..."
+                                  th:text="${user.bio != null and !#strings.isEmpty(user.bio) ? user.bio : ''}"></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-end">
+
+                        <button type="button"
+                                class="btn-cancel"
+                                onclick="closeEditModal()">
+                            Batal
+                        </button>
+
+                        <button type="submit"
+                                class="btn-save">
+                            Simpan Perubahan
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+    const tabItems =
+        document.querySelectorAll(".tab-item");
+
+    const tabPanels =
+        document.querySelectorAll(".tab-panel");
+
+    tabItems.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+            const target =
+                tab.getAttribute("data-tab");
+
+            tabItems.forEach(function (item) {
+                item.classList.remove("active");
+            });
+
+            tabPanels.forEach(function (panel) {
+                panel.classList.remove("active");
+            });
+
+            tab.classList.add("active");
+
+            document
+                .getElementById(target)
+                .classList.add("active");
+        });
+    });
+
+    function openEditModal() {
+        document
+            .getElementById("editModal")
+            .classList
+            .add("show");
+    }
+
+    function closeEditModal() {
+        document
+            .getElementById("editModal")
+            .classList
+            .remove("show");
+    }
+</script>
+
+</body>
+</html>

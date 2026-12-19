@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Kerjakan Quiz - LokaNusa</title>
+
+    <link rel="icon"
+          type="image/png"
+          href="/assets/images/logo/logo-baru-lokanusa.png">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --coklat: #8b4a2f;
+            --coklat-tua: #3a241c;
+            --emas: #c99532;
+            --cream: #fff7ea;
+            --cream-card: rgba(255, 252, 246, .90);
+            --teks: #2a1d18;
+            --muted: #746157;
+            --line: #e6d0b7;
+            --shadow: 0 18px 45px rgba(67, 43, 25, .10);
+        }
+
+        body {
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background:
+                    radial-gradient(circle at top left, rgba(201, 149, 50, .10), transparent 28%),
+                    linear-gradient(180deg, #fff8ee 0%, #f7ead8 55%, #fffaf2 100%);
+            color: var(--teks);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            left: -120px;
+            top: 72px;
+            width: 360px;
+            height: 360px;
+            background: url("/assets/images/ui/profile-dot-pattern.png") no-repeat left top;
+            background-size: contain;
+            opacity: .12;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .lok-menu a[href="/quiz"] {
+            color: var(--coklat) !important;
+            border-bottom: 3px solid var(--coklat);
+            border-radius: 0 !important;
+        }
+
+        .quiz-hero {
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid rgba(230, 208, 183, .70);
+            background:
+                    linear-gradient(90deg, rgba(255, 248, 238, .94), rgba(255, 250, 242, .82)),
+                    url("/assets/images/ui/ornamen-candi-gunung.png");
+            background-repeat: no-repeat;
+            background-size: 520px auto;
+            background-position: right 40px bottom -110px;
+            padding: 48px 0 42px;
+        }
+
+        .quiz-hero-inner {
+            width: min(1120px, calc(100% - 40px));
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.35fr .75fr;
+            gap: 40px;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--coklat);
+            text-decoration: none;
+            font-weight: 900;
+            margin-bottom: 26px;
+        }
+
+        .back-link:hover {
+            color: var(--coklat-tua);
+        }
+
+        .quiz-title {
+            font-size: clamp(2.4rem, 5vw, 3.6rem);
+            font-weight: 900;
+            letter-spacing: -.05em;
+            color: var(--coklat-tua);
+            margin-bottom: 16px;
+            line-height: 1.05;
+        }
+
+        .quiz-desc {
+            color: #4f4038;
+            font-size: 1.05rem;
+            line-height: 1.8;
+            max-width: 620px;
+            margin-bottom: 24px;
+            font-weight: 600;
+        }
+
+        .quiz-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .meta-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #4f4038;
+            font-weight: 900;
+        }
+
+        .meta-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 10px;
+            background: #f2e4cf;
+            color: var(--coklat);
+            display: grid;
+            place-items: center;
+            font-size: .9rem;
+        }
+
+        .progress-card {
+            border: 1px solid rgba(230, 208, 183, .90);
+            border-radius: 14px;
+            background: rgba(255, 252, 246, .86);
+            box-shadow: var(--shadow);
+            padding: 28px;
+        }
+
+        .progress-label {
+            color: #8b7569;
+            font-size: .82rem;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .progress-title {
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: var(--coklat-tua);
+            margin-bottom: 18px;
+        }
+
+        .progress-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .progress-track {
+            height: 12px;
+            background: #eadcc9;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 20%;
+            background: linear-gradient(135deg, var(--coklat), var(--emas));
+            border-radius: inherit;
+        }
+
+        .progress-number {
+            color: var(--coklat-tua);
+            font-weight: 900;
+        }
+
+        .quiz-page {
+            width: min(1120px, calc(100% - 40px));
+            margin: 30px auto 70px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .quiz-layout {
+            display: grid;
+            grid-template-columns: 1fr 280px;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .question-card {
+            border: 1px solid rgba(230, 208, 183, .90);
+            border-radius: 18px;
+            background:
+                    linear-gradient(135deg, rgba(255, 252, 246, .94), rgba(255, 248, 238, .94)),
+                    url("/assets/images/ui/latar-belakang-seni-asia.png");
+            background-size: cover;
+            background-position: center;
+            box-shadow: var(--shadow);
+            padding: 34px;
+        }
+
+        .question-block {
+            padding-bottom: 34px;
+            margin-bottom: 34px;
+            border-bottom: 1px solid rgba(230, 208, 183, .78);
+        }
+
+        .question-block:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .question-head {
+            display: grid;
+            grid-template-columns: 46px 1fr 38px;
+            gap: 14px;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .question-number {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--coklat), var(--emas));
+            color: white;
+            display: grid;
+            place-items: center;
+            font-weight: 900;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            color: var(--coklat-tua);
+            font-weight: 900;
+            margin: 0;
+        }
+
+        .bookmark-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: rgba(255,255,255,.62);
+            color: var(--coklat);
+            display: grid;
+            place-items: center;
+        }
+
+        .answer-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .answer-option {
+            border: 1px solid rgba(230, 208, 183, .88);
+            border-radius: 10px;
+            background: rgba(255,255,255,.58);
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 0 18px;
+            cursor: pointer;
+            transition: .18s ease;
+            font-weight: 700;
+            color: #4b3b33;
+        }
+
+        .answer-option:hover {
+            border-color: var(--coklat);
+            background: #fff7ea;
+            transform: translateY(-1px);
+        }
+
+        .answer-option input {
+            width: 19px;
+            height: 19px;
+            accent-color: var(--coklat);
+            flex-shrink: 0;
+        }
+
+        .answer-option span {
+            line-height: 1.4;
+        }
+
+        .quiz-action-row {
+            border-top: 1px solid rgba(230, 208, 183, .80);
+            padding-top: 26px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .btn-save,
+        .btn-next {
+            border-radius: 10px;
+            padding: 13px 24px;
+            font-weight: 900;
+            text-decoration: none;
+            border: none;
+        }
+
+        .btn-save {
+            background: rgba(255,255,255,.68);
+            color: var(--coklat);
+            border: 1px solid var(--line);
+        }
+
+        .btn-save:hover {
+            background: #fff7ea;
+            color: var(--coklat-tua);
+        }
+
+        .btn-next {
+            min-width: 170px;
+            background: linear-gradient(135deg, var(--coklat), #9b4a19);
+            color: white;
+            box-shadow: 0 12px 24px rgba(139, 74, 47, .18);
+        }
+
+        .btn-next:hover {
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .side-card {
+            border: 1px solid rgba(230, 208, 183, .90);
+            border-radius: 14px;
+            background: rgba(255, 252, 246, .90);
+            box-shadow: 0 12px 30px rgba(67, 43, 25, .07);
+            padding: 24px;
+            margin-bottom: 18px;
+        }
+
+        .side-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--coklat);
+            font-size: .86rem;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            font-weight: 900;
+            margin-bottom: 16px;
+        }
+
+        .side-text {
+            color: #4f4038;
+            line-height: 1.75;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .summary-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            color: #4f4038;
+            font-weight: 800;
+        }
+
+        .summary-row strong {
+            color: var(--coklat-tua);
+        }
+
+        .wayang-box {
+            height: 180px;
+            position: relative;
+            margin-top: 16px;
+        }
+
+        .wayang-box::before,
+        .wayang-box::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            width: 130px;
+            height: 180px;
+            background: url("/assets/images/ui/ornamen-wayang.png") no-repeat center bottom;
+            background-size: contain;
+            opacity: .42;
+        }
+
+        .wayang-box::before {
+            left: 22px;
+            transform: scaleX(-1);
+        }
+
+        .wayang-box::after {
+            right: 10px;
+        }
+
+        @media (max-width: 1000px) {
+            .quiz-hero-inner,
+            .quiz-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .quiz-hero {
+                background-size: 420px auto;
+                background-position: right -120px bottom -100px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .quiz-page,
+            .quiz-hero-inner {
+                width: min(100%, calc(100% - 20px));
+            }
+
+            .question-card {
+                padding: 22px;
+            }
+
+            .question-head {
+                grid-template-columns: 42px 1fr;
+            }
+
+            .bookmark-btn {
+                grid-column: 1 / -1;
+                justify-self: start;
+            }
+
+            .quiz-action-row {
+                flex-direction: column;
+            }
+
+            .btn-save,
+            .btn-next {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<section class="quiz-hero">
+
+    <div class="quiz-hero-inner">
+
+        <div>
+            <a href="/quiz"
+               class="back-link">
+                ‹ Kembali ke Quiz Budaya
+            </a>
+
+            <h1 class="quiz-title"
+                th:text="${level.title}">
+                Sapaan Dasar Jawa
+            </h1>
+
+            <p class="quiz-desc"
+               th:text="${level.description}">
+                Uji pemahamanmu tentang ungkapan sapaan dasar dalam bahasa Jawa
+                yang digunakan dalam kehidupan sehari-hari.
+            </p>
+
+            <div class="quiz-meta">
+
+                <div class="meta-item">
+                    <span class="meta-icon">📝</span>
+                    <span>
+                        <span th:text="${questions != null ? #lists.size(questions) : 0}">
+                            5
+                        </span>
+                        Soal
+                    </span>
+                </div>
+
+                <div class="meta-item">
+                    <span class="meta-icon">⏱</span>
+                    <span>10 Menit</span>
+                </div>
+
+                <div class="meta-item">
+                    <span class="meta-icon">☆</span>
+                    <span>10 Poin</span>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="progress-card">
+
+            <div class="progress-label">
+                Progres Quiz
+            </div>
+
+            <div class="progress-title">
+                Soal 1 dari
+                <span th:text="${questions != null ? #lists.size(questions) : 0}">
+                    5
+                </span>
+            </div>
+
+            <div class="progress-row">
+                <div class="progress-track">
+                    <div class="progress-fill"></div>
+                </div>
+
+                <div class="progress-number">
+                    20%
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<main class="quiz-page">
+
+    <div class="quiz-layout">
+
+        <section class="question-card">
+
+            <form th:action="@{/quiz/levels/{id}/submit(id=${level.id})}"
+                  method="post">
+
+                <div th:each="question, stat : ${questions}"
+                     class="question-block">
+
+                    <div class="question-head">
+
+                        <div class="question-number"
+                             th:text="${stat.count}">
+                            1
+                        </div>
+
+                        <h2 class="question-text"
+                            th:text="${question.question}">
+                            Apa arti "Sugeng Enjing"?
+                        </h2>
+
+                        <button class="bookmark-btn"
+                                type="button"
+                                title="Simpan soal">
+                            🔖
+                        </button>
+
+                    </div>
+
+                    <div class="answer-list">
+
+                        <label class="answer-option">
+                            <input type="radio"
+                                   th:name="${'question_' + question.id}"
+                                   value="A"
+                                   required>
+
+                            <span th:text="${question.optionA}">
+                                Selamat Pagi
+                            </span>
+                        </label>
+
+                        <label class="answer-option">
+                            <input type="radio"
+                                   th:name="${'question_' + question.id}"
+                                   value="B">
+
+                            <span th:text="${question.optionB}">
+                                Selamat Malam
+                            </span>
+                        </label>
+
+                        <label class="answer-option">
+                            <input type="radio"
+                                   th:name="${'question_' + question.id}"
+                                   value="C">
+
+                            <span th:text="${question.optionC}">
+                                Terima Kasih
+                            </span>
+                        </label>
+
+                        <label class="answer-option">
+                            <input type="radio"
+                                   th:name="${'question_' + question.id}"
+                                   value="D">
+
+                            <span th:text="${question.optionD}">
+                                Sampai Jumpa
+                            </span>
+                        </label>
+
+                    </div>
+
+                </div>
+
+                <div class="quiz-action-row">
+
+                    <a href="/quiz"
+                       class="btn-save">
+                        🔖 Simpan & Lanjut Nanti
+                    </a>
+
+                    <button type="submit"
+                            class="btn-next">
+                        Submit Quiz →
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <aside>
+
+            <section class="side-card">
+
+                <div class="side-title">
+                    💡 Informasi
+                </div>
+
+                <p class="side-text">
+                    Pilih jawaban yang paling tepat berdasarkan pemahamanmu
+                    tentang materi pada quiz ini.
+                </p>
+
+            </section>
+
+            <section class="side-card">
+
+                <div class="side-title">
+                    🎓 Tips Belajar
+                </div>
+
+                <p class="side-text">
+                    Baca setiap soal dengan teliti dan pahami konteks penggunaan
+                    katanya sebelum memilih jawaban.
+                </p>
+
+            </section>
+
+            <section class="side-card">
+
+                <div class="side-title">
+                    Ringkasan Quiz
+                </div>
+
+                <div class="summary-list">
+
+                    <div class="summary-row">
+                        <span>Jumlah Soal</span>
+                        <strong th:text="${questions != null ? #lists.size(questions) : 0}">
+                            5
+                        </strong>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Waktu</span>
+                        <strong>10 Menit</strong>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Poin Maksimal</span>
+                        <strong>10</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <div class="wayang-box"></div>
+
+        </aside>
+
+    </div>
+
+</main>
+
+</body>
+</html>

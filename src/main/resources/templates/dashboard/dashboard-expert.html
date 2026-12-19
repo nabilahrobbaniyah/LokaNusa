@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Expert - LokaNusa</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="icon"
+          type="image/png"
+          href="/assets/images/logo/logo-baru-lokanusa.png">
+
+    <style>
+        :root {
+            --coklat: #8b4a2f;
+            --coklat-tua: #3a241c;
+            --emas: #c99532;
+            --emas-muda: #f1c33b;
+            --hijau: #128943;
+            --merah: #b63a30;
+            --biru: #2f67b1;
+            --cream-card: rgba(255, 252, 246, .84);
+            --teks: #2a1d18;
+            --muted: #746157;
+            --line: #e6d0b7;
+            --shadow: 0 18px 45px rgba(67, 43, 25, .10);
+        }
+
+        body {
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background:
+                    radial-gradient(circle at top left, rgba(201, 149, 50, .13), transparent 26%),
+                    linear-gradient(180deg, #fff8ee 0%, #f7ead8 55%, #fffaf2 100%);
+            color: var(--teks);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            left: -40px;
+            bottom: -34px;
+            width: 310px;
+            height: 220px;
+            background: url("/assets/images/ui/ornamen-bunga-kiri.png") no-repeat left bottom;
+            background-size: contain;
+            opacity: .18;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            right: -35px;
+            bottom: -32px;
+            width: 320px;
+            height: 230px;
+            background: url("/assets/images/ui/ornamen-bunga-kanan.png") no-repeat right bottom;
+            background-size: contain;
+            opacity: .16;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .lok-menu a[href="/dashboard"] {
+            color: var(--coklat) !important;
+            border-bottom: 3px solid var(--coklat);
+            border-radius: 0 !important;
+        }
+
+        .dashboard-page {
+            position: relative;
+            z-index: 2;
+            width: min(1160px, calc(100% - 40px));
+            margin: 36px auto 48px;
+        }
+
+        .top-section {
+            display: grid;
+            grid-template-columns: 1.4fr .9fr;
+            gap: 26px;
+            align-items: end;
+            margin-bottom: 26px;
+        }
+
+        .welcome-title {
+            font-size: clamp(2rem, 4vw, 2.7rem);
+            font-weight: 900;
+            letter-spacing: -.04em;
+            color: var(--coklat-tua);
+            margin-bottom: 10px;
+        }
+
+        .welcome-title span {
+            color: var(--coklat);
+        }
+
+        .welcome-desc {
+            color: #4f423b;
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .quote-card {
+            position: relative;
+            overflow: hidden;
+            min-height: 88px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: rgba(255, 252, 246, .82);
+            box-shadow: 0 12px 30px rgba(67, 43, 25, .07);
+            padding: 22px 28px 22px 72px;
+        }
+
+        .quote-card::before {
+            content: "“";
+            position: absolute;
+            left: 26px;
+            top: 8px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 4rem;
+            color: rgba(139, 74, 47, .36);
+            font-weight: 900;
+        }
+
+        .quote-card::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            bottom: -4px;
+            width: 170px;
+            height: 90px;
+            background: url("/assets/images/ui/ornamen-bunga-kanan.png") no-repeat right bottom;
+            background-size: contain;
+            opacity: .24;
+        }
+
+        .quote-text {
+            position: relative;
+            z-index: 2;
+            margin: 0 0 4px;
+            font-size: .95rem;
+            font-weight: 900;
+            color: #3b2a22;
+            line-height: 1.6;
+        }
+
+        .quote-source {
+            position: relative;
+            z-index: 2;
+            font-size: .86rem;
+            color: #9a7b60;
+            font-weight: 700;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            text-decoration: none;
+            color: inherit;
+            border: 1px solid rgba(230, 208, 183, .8);
+            border-radius: 20px;
+            background: var(--cream-card);
+            box-shadow: var(--shadow);
+            padding: 22px;
+            min-height: 104px;
+            display: grid;
+            grid-template-columns: 68px 1fr 20px;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .stat-card::after {
+            content: "›";
+            color: #b89570;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .stat-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-size: 1.45rem;
+            box-shadow: 0 12px 24px rgba(67, 43, 25, .14);
+        }
+
+        .icon-pending { background: linear-gradient(135deg, var(--emas-muda), #c58b16); }
+        .icon-approved { background: linear-gradient(135deg, #13a55a, #0c7139); }
+        .icon-rejected { background: linear-gradient(135deg, #c64b3e, #8f2f27); }
+
+        .stat-label {
+            font-size: .9rem;
+            font-weight: 900;
+            color: #3b2a22;
+            margin-bottom: 2px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            line-height: 1;
+            font-weight: 900;
+            color: var(--coklat-tua);
+            letter-spacing: -.04em;
+            margin-bottom: 6px;
+        }
+
+        .stat-desc {
+            color: #5f5048;
+            font-size: .85rem;
+            font-weight: 700;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr .9fr;
+            gap: 22px;
+        }
+
+        .panel-card {
+            border: 1px solid rgba(230, 208, 183, .85);
+            border-radius: 22px;
+            background: var(--cream-card);
+            box-shadow: var(--shadow);
+            padding: 22px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0;
+            font-size: 1.22rem;
+            font-weight: 900;
+            color: var(--coklat-tua);
+            letter-spacing: -.02em;
+        }
+
+        .expert-action {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            padding: 16px;
+            border: 1px solid #ead8bf;
+            border-radius: 18px;
+            background: #fffaf3;
+            text-decoration: none;
+            color: inherit;
+            margin-bottom: 12px;
+            transition: .18s ease;
+        }
+
+        .expert-action:hover {
+            transform: translateY(-2px);
+            color: inherit;
+            box-shadow: 0 12px 22px rgba(67, 43, 25, .08);
+        }
+
+        .action-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 15px;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .action-title {
+            font-weight: 900;
+            color: var(--coklat-tua);
+            margin-bottom: 2px;
+        }
+
+        .action-desc {
+            color: var(--muted);
+            font-size: .86rem;
+            line-height: 1.5;
+        }
+
+        .challenge-card {
+            background:
+                    linear-gradient(135deg, rgba(255, 248, 233, .96), rgba(247, 226, 195, .96)),
+                    url("/assets/images/ui/pattern.svg");
+            background-size: cover;
+            border-radius: 18px;
+            padding: 28px;
+            min-height: 250px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .challenge-card::after {
+            content: "";
+            position: absolute;
+            right: -14px;
+            top: 18px;
+            width: 124px;
+            height: 200px;
+            background: url("/assets/images/ui/ornamen-wayang.png") no-repeat right center;
+            background-size: contain;
+            opacity: .30;
+        }
+
+        .challenge-sub,
+        .challenge-title,
+        .challenge-desc,
+        .btn-challenge {
+            position: relative;
+            z-index: 2;
+        }
+
+        .challenge-sub {
+            color: #4f4038;
+            font-size: .9rem;
+            font-weight: 900;
+            margin-bottom: 12px;
+        }
+
+        .challenge-title {
+            font-size: 1.35rem;
+            line-height: 1.35;
+            font-weight: 900;
+            color: var(--coklat-tua);
+            margin-bottom: 16px;
+            max-width: 260px;
+        }
+
+        .challenge-desc {
+            color: #5d4d45;
+            font-size: .9rem;
+            line-height: 1.65;
+            max-width: 250px;
+            margin-bottom: 20px;
+        }
+
+        .btn-challenge {
+            display: inline-flex;
+            padding: 12px 22px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--coklat), #9b3d29);
+            color: white;
+            text-decoration: none;
+            font-weight: 900;
+            font-size: .9rem;
+        }
+
+        .bottom-quote {
+            margin-top: 24px;
+            border: 1px solid rgba(230, 208, 183, .85);
+            border-radius: 18px;
+            background: rgba(255, 252, 246, .78);
+            box-shadow: 0 12px 30px rgba(67, 43, 25, .06);
+            padding: 22px 32px;
+            text-align: center;
+            color: #3b2a22;
+            font-size: 1.12rem;
+            font-weight: 900;
+        }
+
+        @media (max-width: 1100px) {
+            .top-section,
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .dashboard-page {
+                width: min(100%, calc(100% - 20px));
+                margin-top: 22px;
+            }
+
+            .stat-card {
+                grid-template-columns: 56px 1fr 16px;
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="dashboard-page">
+
+    <section class="top-section">
+        <div>
+            <h1 class="welcome-title">
+                Halo Expert,
+                <span th:text="${user.username}">expert</span>! 👋
+            </h1>
+
+            <p class="welcome-desc">
+                Tinjau konten budaya dan quiz agar materi LokaNusa tetap valid dan berkualitas.
+            </p>
+        </div>
+
+        <div class="quote-card">
+            <p class="quote-text">
+                Validasi expert menjaga budaya tetap akurat, bernilai, dan layak diwariskan.
+            </p>
+            <div class="quote-source">— LokaNusa</div>
+        </div>
+    </section>
+
+    <section class="stats-grid">
+
+        <a href="/cultures/pending" class="stat-card">
+            <div class="stat-icon icon-pending">⏳</div>
+            <div>
+                <div class="stat-label">Menunggu Review</div>
+                <div class="stat-number" th:text="${pendingReviews}">0</div>
+                <div class="stat-desc">Konten perlu diperiksa</div>
+            </div>
+        </a>
+
+        <a href="/cultures" class="stat-card">
+            <div class="stat-icon icon-approved">✓</div>
+            <div>
+                <div class="stat-label">Approved</div>
+                <div class="stat-number" th:text="${approvedReviews}">0</div>
+                <div class="stat-desc">Konten telah disetujui</div>
+            </div>
+        </a>
+
+        <a href="/cultures" class="stat-card">
+            <div class="stat-icon icon-rejected">✕</div>
+            <div>
+                <div class="stat-label">Rejected</div>
+                <div class="stat-number" th:text="${rejectedReviews}">0</div>
+                <div class="stat-desc">Konten ditolak</div>
+            </div>
+        </a>
+
+    </section>
+
+    <section class="content-grid">
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <h2 class="panel-title">🔎 Menu Review</h2>
+            </div>
+
+            <a href="/cultures/pending" class="expert-action">
+                <div class="action-icon icon-pending">🏛</div>
+                <div>
+                    <div class="action-title">Review Budaya</div>
+                    <div class="action-desc">Periksa konten budaya yang dikirim contributor.</div>
+                </div>
+            </a>
+
+            <a href="/quiz/pending" class="expert-action">
+                <div class="action-icon icon-approved">✦</div>
+                <div>
+                    <div class="action-title">Review Quiz</div>
+                    <div class="action-desc">Validasi soal dan level quiz sebelum ditampilkan.</div>
+                </div>
+            </a>
+
+            <a href="/cultures" class="expert-action">
+                <div class="action-icon icon-rejected">📚</div>
+                <div>
+                    <div class="action-title">Lihat Semua Budaya</div>
+                    <div class="action-desc">Pantau konten yang sudah tersedia di LokaNusa.</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <h2 class="panel-title">📌 Panduan Review</h2>
+            </div>
+
+            <div class="expert-action">
+                <div class="action-icon icon-pending">1</div>
+                <div>
+                    <div class="action-title">Cek Kelengkapan</div>
+                    <div class="action-desc">Pastikan judul, kategori, lokasi, deskripsi, dan gambar sesuai.</div>
+                </div>
+            </div>
+
+            <div class="expert-action">
+                <div class="action-icon icon-approved">2</div>
+                <div>
+                    <div class="action-title">Nilai Keakuratan</div>
+                    <div class="action-desc">Pastikan informasi budaya tidak keliru dan mudah dipahami.</div>
+                </div>
+            </div>
+
+            <div class="expert-action">
+                <div class="action-icon icon-rejected">3</div>
+                <div>
+                    <div class="action-title">Beri Keputusan</div>
+                    <div class="action-desc">Approve, minta revisi, atau reject sesuai hasil pemeriksaan.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <h2 class="panel-title">🎯 Target Hari Ini</h2>
+            </div>
+
+            <div class="challenge-card">
+                <div class="challenge-sub">Tantangan Expert</div>
+                <h3 class="challenge-title">Selesaikan review konten yang masih pending.</h3>
+                <p class="challenge-desc">
+                    Bantu contributor memperbaiki materi agar pengguna mendapat konten terbaik.
+                </p>
+                <a href="/cultures/pending" class="btn-challenge">Mulai Review</a>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="bottom-quote">
+        Ketelitian expert membuat LokaNusa menjadi sumber belajar budaya yang tepercaya.
+    </section>
+
+</main>
+
+</body>
+</html>

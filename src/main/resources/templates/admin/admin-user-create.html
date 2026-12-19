@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Tambah Staff - LokaNusa</title>
+
+    <link rel="icon"
+          type="image/png"
+          href="/assets/images/logo/logo-baru-lokanusa.png">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --coklat: #8b4a2f;
+            --coklat-tua: #3a241c;
+            --emas: #c99532;
+            --cream: #fff7ea;
+            --cream-card: rgba(255, 252, 246, .90);
+            --teks: #2a1d18;
+            --muted: #746157;
+            --line: #e6d0b7;
+            --shadow: 0 18px 45px rgba(67, 43, 25, .10);
+        }
+
+        body {
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background:
+                    radial-gradient(circle at top left, rgba(201, 149, 50, .10), transparent 28%),
+                    linear-gradient(180deg, #fff8ee 0%, #f7ead8 55%, #fffaf2 100%);
+            color: var(--teks);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            left: -120px;
+            bottom: -80px;
+            width: 360px;
+            height: 420px;
+            background: url("/assets/images/ui/ornamen-candi-gunung.png") no-repeat left bottom;
+            background-size: contain;
+            opacity: .13;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            right: -100px;
+            top: 210px;
+            width: 360px;
+            height: 420px;
+            background: url("/assets/images/ui/profile-ornamen-kanan.png") no-repeat right top;
+            background-size: contain;
+            opacity: .15;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .lok-menu a[href="/admin/users/create"] {
+            color: var(--coklat) !important;
+            border-bottom: 3px solid var(--coklat);
+            border-radius: 0 !important;
+        }
+
+        .staff-page {
+            position: relative;
+            z-index: 2;
+            width: min(980px, calc(100% - 40px));
+            margin: 72px auto 80px;
+        }
+
+        .staff-card {
+            border: 1px solid rgba(230, 208, 183, .90);
+            border-radius: 18px;
+            background:
+                    linear-gradient(135deg, rgba(255, 252, 246, .95), rgba(255, 248, 238, .93)),
+                    url("/assets/images/ui/latar-belakang-seni-asia.png");
+            background-size: cover;
+            background-position: center;
+            box-shadow: var(--shadow);
+            padding: 42px;
+            overflow: hidden;
+        }
+
+        .form-header {
+            display: grid;
+            grid-template-columns: 76px 1fr;
+            gap: 24px;
+            align-items: center;
+            padding-bottom: 34px;
+            border-bottom: 1px solid rgba(230, 208, 183, .82);
+            margin-bottom: 32px;
+        }
+
+        .header-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: #f2e4cf;
+            color: var(--coklat);
+            display: grid;
+            place-items: center;
+        }
+
+        .header-icon svg {
+            width: 36px;
+            height: 36px;
+        }
+
+        .form-title {
+            font-size: clamp(1.8rem, 4vw, 2.3rem);
+            font-weight: 900;
+            letter-spacing: -.04em;
+            color: var(--coklat-tua);
+            margin-bottom: 8px;
+        }
+
+        .form-subtitle {
+            color: #5f5048;
+            font-size: 1.03rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .form-group {
+            margin-bottom: 26px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 900;
+            color: var(--coklat-tua);
+            margin-bottom: 12px;
+            font-size: 1rem;
+        }
+
+        .input-box {
+            height: 58px;
+            border: 1px solid #e2c6a5;
+            border-radius: 7px;
+            background: rgba(255, 253, 248, .78);
+            display: grid;
+            grid-template-columns: 54px 1fr 52px;
+            align-items: center;
+            overflow: hidden;
+            transition: .18s ease;
+        }
+
+        .input-box:focus-within {
+            border-color: var(--coklat);
+            box-shadow: 0 0 0 .2rem rgba(139, 74, 47, .10);
+            background: #fffdf8;
+        }
+
+        .input-icon {
+            height: 100%;
+            display: grid;
+            place-items: center;
+            color: var(--coklat-tua);
+            border-right: 1px solid #e9d5bc;
+            background: rgba(255, 247, 234, .64);
+        }
+
+        .input-icon svg {
+            width: 21px;
+            height: 21px;
+        }
+
+        .input-box input,
+        .input-box select {
+            width: 100%;
+            height: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            padding: 0 16px;
+            color: #3f3029;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .input-box select {
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .input-box input::placeholder {
+            color: #9b8a80;
+        }
+
+        .password-toggle,
+        .select-arrow {
+            height: 100%;
+            border: none;
+            background: transparent;
+            color: var(--coklat-tua);
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+        }
+
+        .password-toggle svg,
+        .select-arrow svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .divider {
+            height: 1px;
+            background: rgba(230, 208, 183, .82);
+            margin: 32px 0;
+        }
+
+        .alert-loka {
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-weight: 800;
+            margin-bottom: 24px;
+        }
+
+        .alert-success-loka {
+            background: #e9f7ef;
+            color: #12653a;
+            border: 1px solid #b9e3c9;
+        }
+
+        .alert-danger-loka {
+            background: #fff0ed;
+            color: #9f3028;
+            border: 1px solid #f0b8af;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn-save {
+            min-width: 160px;
+            height: 58px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--coklat), #a04e16);
+            color: white;
+            font-weight: 900;
+            font-size: 1.05rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 12px 24px rgba(139, 74, 47, .18);
+        }
+
+        .btn-save:hover {
+            transform: translateY(-1px);
+            background: linear-gradient(135deg, #7a3d28, var(--coklat-tua));
+        }
+
+        .btn-back {
+            height: 58px;
+            border-radius: 9px;
+            border: 1px solid var(--coklat);
+            color: var(--coklat);
+            background: transparent;
+            font-weight: 900;
+            padding: 0 24px;
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .btn-back:hover {
+            background: var(--coklat);
+            color: white;
+        }
+
+        @media (max-width: 700px) {
+            .staff-page {
+                width: min(100%, calc(100% - 20px));
+                margin-top: 36px;
+            }
+
+            .staff-card {
+                padding: 26px 18px;
+            }
+
+            .form-header {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .header-icon {
+                margin: 0 auto;
+            }
+
+            .input-box {
+                grid-template-columns: 48px 1fr 46px;
+            }
+
+            .btn-save,
+            .btn-back {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="staff-page">
+
+    <section class="staff-card">
+
+        <div class="form-header">
+
+            <div class="header-icon">
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <line x1="19" y1="8" x2="19" y2="14"/>
+                    <line x1="22" y1="11" x2="16" y2="11"/>
+                </svg>
+            </div>
+
+            <div>
+                <h1 class="form-title">
+                    Tambah Contributor / Expert
+                </h1>
+
+                <p class="form-subtitle">
+                    Tambahkan akun contributor atau expert baru ke dalam sistem.
+                </p>
+            </div>
+
+        </div>
+
+        <div th:if="${success}"
+             class="alert-loka alert-success-loka"
+             th:text="${success}">
+            Akun berhasil dibuat.
+        </div>
+
+        <div th:if="${error}"
+             class="alert-loka alert-danger-loka"
+             th:text="${error}">
+            Terjadi kesalahan.
+        </div>
+
+        <form action="/admin/users/create"
+              method="post">
+
+            <div class="form-group">
+
+                <label class="form-label">
+                    Username
+                </label>
+
+                <div class="input-box">
+
+                    <div class="input-icon">
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </div>
+
+                    <input type="text"
+                           name="username"
+                           placeholder="Masukkan username"
+                           required>
+
+                    <span></span>
+
+                </div>
+
+            </div>
+
+            <div class="form-group">
+
+                <label class="form-label">
+                    Email
+                </label>
+
+                <div class="input-box">
+
+                    <div class="input-icon">
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <rect x="3" y="5" width="18" height="14" rx="2"/>
+                            <path d="M3 7l9 6 9-6"/>
+                        </svg>
+                    </div>
+
+                    <input type="email"
+                           name="email"
+                           placeholder="Masukkan email"
+                           required>
+
+                    <span></span>
+
+                </div>
+
+            </div>
+
+            <div class="form-group">
+
+                <label class="form-label">
+                    Password
+                </label>
+
+                <div class="input-box">
+
+                    <div class="input-icon">
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <rect x="5" y="11" width="14" height="10" rx="2"/>
+                            <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                        </svg>
+                    </div>
+
+                    <input type="password"
+                           name="password"
+                           id="passwordInput"
+                           placeholder="Masukkan password"
+                           required>
+
+                    <button type="button"
+                            class="password-toggle"
+                            onclick="togglePassword()">
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="form-group">
+
+                <label class="form-label">
+                    Role
+                </label>
+
+                <div class="input-box">
+
+                    <div class="input-icon">
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="M9 12l2 2 4-4"/>
+                        </svg>
+                    </div>
+
+                    <select name="role"
+                            required>
+                        <option value="CONTRIBUTOR">
+                            Contributor
+                        </option>
+
+                        <option value="EXPERT">
+                            Expert
+                        </option>
+                    </select>
+
+                    <div class="select-arrow">
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            <path d="M6 9l6 6 6-6"/>
+                        </svg>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="action-row">
+
+                <button type="submit"
+                        class="btn-save">
+                    <span>▣</span>
+                    Simpan
+                </button>
+
+                <a href="/dashboard/admin"
+                   class="btn-back">
+                    Kembali
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<script>
+    function togglePassword() {
+        const input =
+            document.getElementById("passwordInput");
+
+        if (input.type === "password") {
+            input.type = "text";
+        } else {
+            input.type = "password";
+        }
+    }
+</script>
+
+</body>
+</html>

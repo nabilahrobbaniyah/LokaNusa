@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Quiz Budaya - LokaNusa</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        .page-wrap {
+            padding: 42px 0 70px;
+        }
+
+        .quiz-hero {
+            background:
+                    radial-gradient(circle at top right, rgba(201, 149, 50, .24), transparent 35%),
+                    linear-gradient(135deg, #fffaf3, #f2dec2);
+            border: 1px solid var(--line);
+            border-radius: 34px;
+            padding: 34px;
+            box-shadow: var(--shadow);
+            margin-bottom: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quiz-hero::after {
+            content: "";
+            position: absolute;
+            right: -80px;
+            bottom: -80px;
+            width: 230px;
+            height: 230px;
+            border: 1px solid rgba(201, 149, 50, .45);
+            border-radius: 50%;
+        }
+
+        .eyebrow {
+            color: var(--coklat);
+            font-weight: 900;
+            font-size: .78rem;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+
+        .hero-title {
+            font-weight: 900;
+            letter-spacing: -.05em;
+            font-size: clamp(2rem, 4vw, 3.3rem);
+            margin: 8px 0 10px;
+        }
+
+        .hero-desc {
+            color: var(--muted);
+            font-weight: 600;
+            max-width: 720px;
+            margin-bottom: 0;
+        }
+
+        .btn-lok {
+            background: linear-gradient(135deg, var(--coklat), #6f3525);
+            border: none;
+            color: white !important;
+            font-weight: 800;
+            border-radius: 999px;
+            padding: 11px 18px;
+            text-decoration: none;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 12px 24px rgba(139, 74, 47, .22);
+        }
+
+        .btn-lok:hover {
+            background: linear-gradient(135deg, #6f3525, var(--coklat-tua));
+            color: white !important;
+        }
+
+        .btn-lok-outline {
+            border: 1px solid var(--coklat);
+            color: var(--coklat) !important;
+            background: transparent;
+            font-weight: 800;
+            border-radius: 999px;
+            padding: 10px 16px;
+            text-decoration: none;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-lok-outline:hover {
+            background: var(--coklat);
+            color: white !important;
+        }
+
+        .category-card {
+            background: rgba(255, 250, 243, .94);
+            border: 1px solid var(--line);
+            border-radius: 30px;
+            padding: 26px;
+            box-shadow: 0 18px 42px rgba(67, 43, 25, .10);
+            margin-bottom: 26px;
+        }
+
+        .category-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .category-title {
+            font-weight: 900;
+            letter-spacing: -.04em;
+            margin-bottom: 0;
+        }
+
+        .level-card {
+            background: linear-gradient(180deg, #fffaf3, #fff6eb);
+            border: 1px solid rgba(230, 208, 183, .95);
+            border-radius: 26px;
+            height: 100%;
+            box-shadow: 0 16px 38px rgba(67, 43, 25, .09);
+            transition: .18s ease;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .level-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 24px 54px rgba(67, 43, 25, .15);
+        }
+
+        .level-card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--coklat), var(--emas), var(--coklat-tua));
+        }
+
+        .level-body {
+            padding: 24px;
+        }
+
+        .level-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 20px;
+            display: grid;
+            place-items: center;
+            background: #f1dfc7;
+            color: var(--coklat);
+            font-size: 1.6rem;
+            margin-bottom: 16px;
+        }
+
+        .level-title {
+            font-weight: 900;
+            letter-spacing: -.03em;
+            margin-bottom: 10px;
+        }
+
+        .level-desc {
+            color: var(--muted);
+            font-weight: 600;
+            line-height: 1.6;
+            min-height: 52px;
+        }
+
+        .badge-lok {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border-radius: 999px;
+            padding: 7px 11px;
+            font-size: .78rem;
+            font-weight: 900;
+            margin-right: 5px;
+            margin-bottom: 7px;
+        }
+
+        .badge-level {
+            background: #f1dfc7;
+            color: var(--coklat-tua);
+        }
+
+        .badge-approved {
+            background: #e7f7ed;
+            color: #167545;
+        }
+
+        .badge-pending {
+            background: #fff2cc;
+            color: #8a6200;
+        }
+
+        .badge-rejected {
+            background: #ffe3df;
+            color: #a33123;
+        }
+
+        .badge-revision {
+            background: #ece7ff;
+            color: #5c43b5;
+        }
+
+        .empty-box {
+            background: #fffaf3;
+            border: 1px dashed var(--line);
+            border-radius: 24px;
+            padding: 28px;
+            text-align: center;
+            color: var(--muted);
+            font-weight: 800;
+        }
+
+        .empty-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 14px;
+            border-radius: 22px;
+            display: grid;
+            place-items: center;
+            background: #f1dfc7;
+            color: var(--coklat);
+            font-size: 1.8rem;
+            font-weight: 900;
+        }
+
+        @media (max-width: 768px) {
+            .quiz-hero {
+                padding: 26px;
+                border-radius: 28px;
+            }
+
+            .category-card {
+                padding: 20px;
+                border-radius: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container page-wrap">
+
+    <section class="quiz-hero">
+
+        <div class="row align-items-center g-4">
+
+            <div class="col-lg-8">
+
+                <div class="eyebrow">
+                    Quiz Budaya
+                </div>
+
+                <h1 class="hero-title">
+                    Uji Pengetahuan Budayamu
+                </h1>
+
+                <p class="hero-desc">
+                    Pelajari materi budaya daerah, jawab pertanyaan, dan tingkatkan pemahamanmu tentang kekayaan Nusantara.
+                </p>
+
+            </div>
+
+            <div class="col-lg-4 text-lg-end"
+                 th:if="${user != null and user.role.name() == 'CONTRIBUTOR'}">
+
+                <a href="/quiz/levels/create"
+                   class="btn-lok">
+                    + Buat Quiz
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="empty-box"
+         th:if="${#lists.isEmpty(categories)}">
+
+        <div class="empty-icon">
+            🧠
+        </div>
+
+        Belum ada kategori quiz.
+
+    </div>
+
+    <section th:each="category : ${categories}"
+             class="category-card">
+
+        <div class="category-head">
+
+            <div>
+
+                <div class="eyebrow">
+                    Kategori
+                </div>
+
+                <h3 class="category-title"
+                    th:text="${category.name}">
+                    Bahasa Daerah
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="empty-box"
+             th:if="${#lists.isEmpty(category.levels)}">
+
+            Belum ada level quiz pada kategori ini.
+
+        </div>
+
+        <div class="row g-4"
+             th:if="${!#lists.isEmpty(category.levels)}">
+
+            <div class="col-md-6 col-xl-4"
+                 th:each="level : ${category.levels}"
+                 th:if="${user == null
+                 or user.role.name() != 'USER'
+                 or level.status.name() == 'APPROVED'}">
+
+                <article class="level-card">
+
+                    <div class="level-body">
+
+                        <div class="level-icon">
+                            🧠
+                        </div>
+
+                        <h4 class="level-title"
+                            th:text="${level.title}">
+                            Judul Quiz
+                        </h4>
+
+                        <p class="level-desc"
+                           th:text="${level.description}">
+                            Deskripsi quiz.
+                        </p>
+
+                        <div class="mb-3">
+
+                            <span class="badge-lok badge-level">
+                                Level
+                                <span th:text="${level.levelNumber}">
+                                    1
+                                </span>
+                            </span>
+
+                            <span class="badge-lok badge-approved"
+                                  th:if="${level.status.name() == 'APPROVED'}">
+                                Disetujui
+                            </span>
+
+                            <span class="badge-lok badge-pending"
+                                  th:if="${level.status.name() == 'PENDING'}">
+                                Menunggu Review
+                            </span>
+
+                            <span class="badge-lok badge-rejected"
+                                  th:if="${level.status.name() == 'REJECTED'}">
+                                Ditolak
+                            </span>
+
+                            <span class="badge-lok badge-revision"
+                                  th:if="${level.status.name() == 'REVISION_REQUIRED'}">
+                                Perlu Revisi
+                            </span>
+
+                        </div>
+
+                        <div class="d-grid gap-2">
+
+                            <a class="btn-lok"
+                               th:if="${user != null and user.role.name() == 'USER'}"
+                               th:href="@{/quiz/levels/{id}/learn(id=${level.id})}">
+                                Mulai Belajar
+                            </a>
+
+                            <a class="btn-lok-outline"
+                               th:if="${user != null and user.role.name() == 'CONTRIBUTOR'}"
+                               th:href="@{/quiz/levels/{id}/detail(id=${level.id})}">
+                                Kelola Quiz
+                            </a>
+
+                            <a class="btn-lok-outline"
+                               th:if="${user != null and user.role.name() == 'EXPERT'}"
+                               th:href="@{/quiz/levels/{id}/detail(id=${level.id})}">
+                                Review Quiz
+                            </a>
+
+                            <a class="btn-lok-outline"
+                               th:if="${user != null and user.role.name() == 'ADMIN'}"
+                               th:href="@{/quiz/levels/{id}/detail(id=${level.id})}">
+                                Lihat Detail
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

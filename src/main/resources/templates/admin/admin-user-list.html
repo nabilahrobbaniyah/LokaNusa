@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Kelola User - LokaNusa</title>
+
+    <link rel="icon"
+          type="image/png"
+          href="/assets/images/logo/logo-baru-lokanusa.png">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --coklat: #8b4a2f;
+            --coklat-tua: #3a241c;
+            --emas: #c99532;
+            --cream: #fff7ea;
+            --cream-card: rgba(255, 252, 246, .90);
+            --teks: #2a1d18;
+            --muted: #746157;
+            --line: #e6d0b7;
+            --shadow: 0 18px 45px rgba(67, 43, 25, .10);
+            --hijau: #148347;
+            --merah: #b63a30;
+        }
+
+        body {
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background:
+                    radial-gradient(circle at top left, rgba(201, 149, 50, .10), transparent 28%),
+                    linear-gradient(180deg, #fff8ee 0%, #f7ead8 55%, #fffaf2 100%);
+            color: var(--teks);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            left: -110px;
+            bottom: -90px;
+            width: 360px;
+            height: 430px;
+            background: url("/assets/images/ui/ornamen-candi-gunung.png") no-repeat left bottom;
+            background-size: contain;
+            opacity: .12;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            right: -90px;
+            top: 430px;
+            width: 330px;
+            height: 400px;
+            background: url("/assets/images/ui/profile-ornamen-kanan.png") no-repeat right center;
+            background-size: contain;
+            opacity: .12;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .admin-page {
+            position: relative;
+            z-index: 2;
+            width: min(1140px, calc(100% - 48px));
+            margin: 70px auto;
+        }
+
+        .admin-card {
+            border: 1px solid rgba(230, 208, 183, .90);
+            border-radius: 18px;
+            background:
+                    linear-gradient(135deg, rgba(255, 252, 246, .96), rgba(255, 248, 238, .94)),
+                    url("/assets/images/ui/latar-belakang-seni-asia.png");
+            background-size: cover;
+            background-position: center;
+            box-shadow: var(--shadow);
+            padding: 36px;
+            overflow: hidden;
+        }
+
+        .admin-header {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 24px;
+            align-items: center;
+            margin-bottom: 34px;
+        }
+
+        .title-wrap {
+            display: grid;
+            grid-template-columns: 70px 1fr;
+            gap: 22px;
+            align-items: center;
+        }
+
+        .title-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            background: #f2e4cf;
+            color: var(--coklat);
+            display: grid;
+            place-items: center;
+        }
+
+        .title-icon svg {
+            width: 34px;
+            height: 34px;
+        }
+
+        .page-title {
+            font-size: clamp(1.8rem, 4vw, 2.4rem);
+            font-weight: 900;
+            letter-spacing: -.04em;
+            color: var(--coklat-tua);
+            margin: 0 0 6px;
+        }
+
+        .page-subtitle {
+            color: #5f5048;
+            font-weight: 600;
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        .search-box {
+            height: 48px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: rgba(255,255,255,.60);
+            display: grid;
+            grid-template-columns: 48px 1fr;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .search-box svg {
+            width: 22px;
+            height: 22px;
+            color: #8a776b;
+            margin: 0 auto;
+        }
+
+        .search-box input {
+            height: 100%;
+            width: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: .98rem;
+            font-weight: 600;
+            color: var(--teks);
+        }
+
+        .search-box input::placeholder {
+            color: #9b8a80;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        .user-table thead {
+            background: #f4eadc;
+        }
+
+        .user-table th {
+            color: var(--coklat-tua);
+            font-weight: 900;
+            padding: 18px 22px;
+            font-size: .95rem;
+            border-bottom: 1px solid rgba(230, 208, 183, .82);
+        }
+
+        .user-table td {
+            padding: 22px;
+            border-bottom: 1px solid rgba(230, 208, 183, .76);
+            color: #3f332e;
+            font-size: 1rem;
+            vertical-align: middle;
+            font-weight: 600;
+        }
+
+        .user-table tbody tr:hover {
+            background: rgba(255, 248, 238, .65);
+        }
+
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #f2e4cf;
+            color: var(--coklat);
+            font-weight: 900;
+            font-size: .9rem;
+            flex-shrink: 0;
+            text-transform: uppercase;
+        }
+
+        .username {
+            font-weight: 900;
+            color: var(--coklat-tua);
+        }
+
+        .role-text {
+            font-weight: 700;
+            letter-spacing: .02em;
+            color: #4d423d;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-weight: 900;
+            font-size: .9rem;
+        }
+
+        .status-active {
+            color: var(--hijau);
+            background: #e8f7ee;
+        }
+
+        .status-blocked {
+            color: var(--merah);
+            background: #fff0ed;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+        }
+
+        .status-active .status-dot {
+            background: var(--hijau);
+        }
+
+        .status-blocked .status-dot {
+            background: var(--merah);
+        }
+
+        .btn-action {
+            min-width: 110px;
+            height: 42px;
+            border-radius: 9px;
+            border: 1px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            font-weight: 900;
+            transition: .18s ease;
+        }
+
+        .btn-block {
+            background: #fff0ed;
+            border-color: #f0c8c2;
+            color: var(--merah);
+        }
+
+        .btn-block:hover {
+            background: var(--merah);
+            color: white;
+        }
+
+        .btn-unblock {
+            background: #e8f7ee;
+            border-color: #bce4cb;
+            color: var(--hijau);
+        }
+
+        .btn-unblock:hover {
+            background: var(--hijau);
+            color: white;
+        }
+
+        .footer-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            margin-top: 26px;
+            color: #8a776b;
+            font-weight: 600;
+        }
+
+        .pagination-loka {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-btn,
+        .page-number {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--line);
+            background: rgba(255,255,255,.62);
+            color: #b7a493;
+            font-weight: 900;
+        }
+
+        .page-number {
+            color: var(--coklat);
+            border-color: var(--emas);
+            background: #fffaf3;
+        }
+
+        .empty-state {
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--muted);
+            font-weight: 800;
+        }
+
+        @media (max-width: 800px) {
+            .admin-page {
+                width: min(100%, calc(100% - 20px));
+                margin-top: 36px;
+            }
+
+            .admin-card {
+                padding: 24px 16px;
+            }
+
+            .admin-header {
+                grid-template-columns: 1fr;
+            }
+
+            .title-wrap {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .title-icon {
+                margin: 0 auto;
+            }
+
+            .footer-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="admin-page">
+
+    <section class="admin-card">
+
+        <div class="admin-header">
+
+            <div class="title-wrap">
+
+                <div class="title-icon">
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                </div>
+
+                <div>
+                    <h1 class="page-title">
+                        Kelola User
+                    </h1>
+
+                    <p class="page-subtitle">
+                        Kelola akun pengguna yang terdaftar di sistem.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="search-box">
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="M21 21l-4.35-4.35"/>
+                </svg>
+
+                <input type="text"
+                       id="userSearch"
+                       placeholder="Cari user...">
+            </div>
+
+        </div>
+
+        <div class="table-wrap">
+
+            <table class="user-table">
+
+                <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+                </thead>
+
+                <tbody id="userTableBody">
+
+                <tr th:each="u : ${users}"
+                    class="user-row">
+
+                    <td>
+                        <div class="user-cell">
+
+                            <div class="avatar"
+                                 th:text="${u.username != null and #strings.length(u.username) >= 2 ? #strings.substring(u.username, 0, 2).toUpperCase() : u.username}">
+                                US
+                            </div>
+
+                            <div class="username"
+                                 th:text="${u.username}">
+                                user1
+                            </div>
+
+                        </div>
+                    </td>
+
+                    <td th:text="${u.email}">
+                        user1@gmail.com
+                    </td>
+
+                    <td>
+                        <span class="role-text"
+                              th:text="${u.role}">
+                            USER
+                        </span>
+                    </td>
+
+                    <td>
+                        <span th:if="${u.isBlocked == null or u.isBlocked == false}"
+                              class="status-badge status-active">
+                            <span class="status-dot"></span>
+                            Aktif
+                        </span>
+
+                        <span th:if="${u.isBlocked == true}"
+                              class="status-badge status-blocked">
+                            <span class="status-dot"></span>
+                            Diblokir
+                        </span>
+                    </td>
+
+                    <td>
+                        <form th:if="${u.isBlocked == null or u.isBlocked == false}"
+                              th:action="@{/admin/users/{id}/block(id=${u.id})}"
+                              method="post">
+
+                            <button type="submit"
+                                    class="btn-action btn-block"
+                                    onclick="return confirm('Yakin ingin memblokir user ini?')">
+                                🗑 Blokir
+                            </button>
+
+                        </form>
+
+                        <form th:if="${u.isBlocked == true}"
+                              th:action="@{/admin/users/{id}/unblock(id=${u.id})}"
+                              method="post">
+
+                            <button type="submit"
+                                    class="btn-action btn-unblock"
+                                    onclick="return confirm('Aktifkan kembali user ini?')">
+                                ✓ Aktifkan
+                            </button>
+
+                        </form>
+                    </td>
+
+                </tr>
+
+                <tr th:if="${users == null or #lists.isEmpty(users)}">
+                    <td colspan="5">
+                        <div class="empty-state">
+                            Belum ada user terdaftar.
+                        </div>
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="footer-row">
+
+            <div>
+                Menampilkan
+                <span th:text="${users != null ? #lists.size(users) : 0}">
+                    0
+                </span>
+                user
+            </div>
+
+            <div class="pagination-loka">
+                <div class="page-btn">
+                    ‹
+                </div>
+
+                <div class="page-number">
+                    1
+                </div>
+
+                <div class="page-btn">
+                    ›
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+    const searchInput =
+        document.getElementById("userSearch");
+
+    const userRows =
+        document.querySelectorAll(".user-row");
+
+    if (searchInput) {
+        searchInput.addEventListener("input", function () {
+            const keyword =
+                searchInput.value.toLowerCase();
+
+            userRows.forEach(function (row) {
+                const text =
+                    row.textContent.toLowerCase();
+
+                if (text.includes(keyword)) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+        });
+    }
+</script>
+
+</body>
+</html>

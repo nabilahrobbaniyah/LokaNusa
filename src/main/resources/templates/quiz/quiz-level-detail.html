@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Detail Quiz - LokaNusa</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="icon"
+          type="image/png"
+          href="/assets/images/logo/logo-baru-lokanusa.png">
+
+    <style>
+        :root {
+            --coklat: #8b4a2f;
+            --coklat-tua: #3a241c;
+            --emas: #c99532;
+            --cream: #fff7ea;
+            --cream-card: rgba(255, 252, 246, .92);
+            --line: #e6d0b7;
+            --teks: #2a1d18;
+            --muted: #6f625a;
+            --hijau: #198754;
+            --merah: #dc3545;
+            --kuning: #ffc107;
+            --shadow: 0 18px 45px rgba(67, 43, 25, .10);
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: var(--teks);
+            background:
+                    radial-gradient(circle at top left, rgba(201, 149, 50, .10), transparent 30%),
+                    linear-gradient(180deg, #fff8ee 0%, #fffdf7 48%, #fff8ee 100%);
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            left: -160px;
+            top: 120px;
+            width: 420px;
+            height: 540px;
+            background: url("/assets/images/ui/mandala-kiri.png") no-repeat left center;
+            background-size: contain;
+            opacity: .14;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            right: -120px;
+            bottom: 70px;
+            width: 430px;
+            height: 430px;
+            background: url("/assets/images/ui/mandala-kanan.png") no-repeat right center;
+            background-size: contain;
+            opacity: .15;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .lok-menu a[href="/quiz"] {
+            color: var(--coklat) !important;
+            border-bottom: 3px solid var(--coklat);
+            border-radius: 0 !important;
+        }
+
+        .detail-page {
+            position: relative;
+            z-index: 2;
+            width: min(1180px, calc(100% - 48px));
+            margin: 42px auto 80px;
+        }
+
+        .card-loka {
+            background: var(--cream-card);
+            border: 1px solid rgba(230, 208, 183, .88);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            margin-bottom: 22px;
+            overflow: hidden;
+        }
+
+        .hero-card {
+            min-height: 178px;
+            padding: 28px 34px;
+            display: grid;
+            grid-template-columns: 110px 1fr 150px;
+            gap: 26px;
+            align-items: center;
+            background:
+                    linear-gradient(90deg, rgba(255, 252, 246, .96), rgba(255, 246, 231, .72)),
+                    url("/assets/images/ui/ornamen-candi-gunung.png");
+            background-repeat: no-repeat;
+            background-size: 450px auto;
+            background-position: right 120px bottom -45px;
+        }
+
+        .hero-icon {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            background: #f2e4cf;
+            color: var(--coklat);
+            display: grid;
+            place-items: center;
+            font-size: 2.25rem;
+            font-weight: 900;
+        }
+
+        .hero-title {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 950;
+            letter-spacing: -.05em;
+            color: #2a211c;
+            margin: 0 0 16px;
+        }
+
+        .hero-meta {
+            color: #211713;
+            font-size: 1rem;
+            font-weight: 650;
+            display: grid;
+            gap: 8px;
+        }
+
+        .hero-meta strong {
+            font-weight: 950;
+        }
+
+        .status-badge {
+            min-height: 42px;
+            border-radius: 999px;
+            padding: 0 18px;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: .82rem;
+            font-weight: 950;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .status-pending {
+            background: #f0b90b;
+            color: #4b2b06;
+        }
+
+        .status-approved {
+            background: var(--hijau);
+        }
+
+        .status-rejected {
+            background: var(--merah);
+        }
+
+        .status-revision {
+            background: #6f42c1;
+        }
+
+        .stat-card {
+            padding: 22px 30px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .stat-item {
+            min-height: 100px;
+            display: grid;
+            grid-template-columns: 82px 1fr;
+            align-items: center;
+            gap: 20px;
+            padding: 12px 24px;
+        }
+
+        .stat-item + .stat-item {
+            border-left: 1px solid rgba(230, 208, 183, .95);
+        }
+
+        .stat-icon {
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            background: #f2e4cf;
+            color: var(--coklat);
+            display: grid;
+            place-items: center;
+            font-size: 1.8rem;
+            font-weight: 900;
+        }
+
+        .stat-label {
+            color: #2a211c;
+            font-weight: 850;
+            margin-bottom: 5px;
+        }
+
+        .stat-number {
+            color: var(--hijau);
+            font-size: 2rem;
+            line-height: 1;
+            font-weight: 950;
+        }
+
+        .stat-sub {
+            color: #332924;
+            font-size: .92rem;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .material-card {
+            padding: 28px 34px;
+            display: grid;
+            grid-template-columns: 76px 1fr;
+            gap: 22px;
+            align-items: center;
+            background:
+                    linear-gradient(90deg, rgba(255, 252, 246, .96), rgba(255, 252, 246, .90)),
+                    url("/assets/images/ui/ornamen-candi-gunung.png");
+            background-repeat: no-repeat;
+            background-size: 280px auto;
+            background-position: right 36px bottom -80px;
+        }
+
+        .section-icon {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            background: #f2e4cf;
+            color: var(--coklat);
+            display: grid;
+            place-items: center;
+            font-size: 1.8rem;
+            font-weight: 900;
+        }
+
+        .section-title {
+            font-size: 1.55rem;
+            font-weight: 950;
+            color: #2a211c;
+            margin: 0 0 12px;
+        }
+
+        .section-text {
+            color: #302721;
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1.65;
+            margin: 0;
+        }
+
+        .question-card {
+            padding: 28px 34px 34px;
+        }
+
+        .question-list {
+            border: 1px solid rgba(230, 208, 183, .90);
+            border-radius: 16px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, .62);
+        }
+
+        .question-item {
+            display: grid;
+            grid-template-columns: 70px 1fr 170px 125px;
+            gap: 18px;
+            padding: 24px;
+            border-bottom: 1px solid rgba(230, 208, 183, .82);
+        }
+
+        .question-item:last-child {
+            border-bottom: none;
+        }
+
+        .number-box {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            background: #e7f3e8;
+            color: #1f1b18;
+            font-size: 1.2rem;
+            font-weight: 950;
+            display: grid;
+            place-items: center;
+        }
+
+        .question-text {
+            color: #1f1b18;
+            font-size: 1rem;
+            font-weight: 950;
+            margin-bottom: 14px;
+        }
+
+        .option-list {
+            margin: 0;
+            padding-left: 22px;
+            display: grid;
+            gap: 7px;
+        }
+
+        .option-list li {
+            color: #211713;
+            font-size: .96rem;
+            font-weight: 650;
+        }
+
+        .option-list li.correct {
+            color: var(--hijau);
+            font-weight: 950;
+        }
+
+        .answer-pill {
+            min-height: 34px;
+            border-radius: 8px;
+            background: #e7f3e8;
+            color: #1f1b18;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 14px;
+            font-size: .9rem;
+            font-weight: 850;
+            width: fit-content;
+        }
+
+        .status-answer {
+            color: #1f1b18;
+            font-size: .9rem;
+            font-weight: 850;
+        }
+
+        .status-answer .check {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--hijau);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 7px;
+            font-size: .75rem;
+        }
+
+        .empty-box {
+            border: 1px dashed var(--line);
+            border-radius: 14px;
+            background: #fffaf3;
+            padding: 28px;
+            color: var(--muted);
+            font-weight: 750;
+            text-align: center;
+        }
+
+        .review-area {
+            margin-top: 22px;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .btn-action {
+            min-height: 48px;
+            border: none;
+            border-radius: 8px;
+            padding: 0 26px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+        }
+
+        .btn-approve {
+            background: var(--hijau);
+        }
+
+        .btn-reject {
+            background: var(--merah);
+        }
+
+        .btn-revision {
+            background: var(--kuning);
+            color: #2a1d18;
+            margin-top: 14px;
+        }
+
+        .note-label {
+            display: block;
+            color: #1f1b18;
+            font-weight: 950;
+            margin-bottom: 10px;
+        }
+
+        .note-textarea {
+            width: 100%;
+            min-height: 110px;
+            border-radius: 10px;
+            border: 1px solid rgba(198, 164, 132, .72);
+            background: rgba(255, 255, 255, .72);
+            padding: 16px;
+            resize: vertical;
+            outline: none;
+            color: #211713;
+            font-weight: 600;
+        }
+
+        .note-textarea:focus {
+            border-color: var(--coklat);
+            box-shadow: 0 0 0 4px rgba(139, 74, 47, .10);
+        }
+
+        .review-note-box {
+            background: #fff7ea;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 18px;
+            color: #2a211c;
+            font-weight: 650;
+        }
+
+        @media (max-width: 950px) {
+            .hero-card {
+                grid-template-columns: 90px 1fr;
+            }
+
+            .hero-status {
+                grid-column: 1 / 3;
+            }
+
+            .question-item {
+                grid-template-columns: 55px 1fr;
+            }
+
+            .answer-pill,
+            .status-answer {
+                grid-column: 2;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .detail-page {
+                width: min(100%, calc(100% - 24px));
+                margin-top: 26px;
+            }
+
+            .hero-card {
+                grid-template-columns: 1fr;
+                padding: 26px 22px;
+            }
+
+            .hero-icon {
+                width: 72px;
+                height: 72px;
+                font-size: 1.8rem;
+            }
+
+            .hero-status {
+                grid-column: auto;
+            }
+
+            .stat-card {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-item {
+                border-left: none !important;
+                border-bottom: 1px solid rgba(230, 208, 183, .95);
+            }
+
+            .stat-item:last-child {
+                border-bottom: none;
+            }
+
+            .material-card {
+                grid-template-columns: 1fr;
+            }
+
+            .question-card {
+                padding: 24px 18px;
+            }
+
+            .question-item {
+                grid-template-columns: 1fr;
+            }
+
+            .answer-pill,
+            .status-answer {
+                grid-column: auto;
+            }
+
+            .action-row {
+                flex-direction: column;
+            }
+
+            .btn-action {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="detail-page">
+
+    <section class="card-loka hero-card">
+
+        <div class="hero-icon">
+            ▣
+        </div>
+
+        <div>
+            <h1 class="hero-title"
+                th:text="${level.title}">
+                Sapaan Dasar Jawa
+            </h1>
+
+            <div class="hero-meta">
+                <div>
+                    <strong>Level:</strong>
+                    <span th:text="${level.levelNumber}">1</span>
+                </div>
+
+                <div>
+                    <strong>Deskripsi:</strong>
+                    <span th:text="${level.description != null and !#strings.isEmpty(level.description) ? level.description : '-'}">
+                        Belajar salam dasar
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-status">
+            <span class="status-badge status-pending"
+                  th:if="${level.status != null and (level.status.name() == 'PENDING' or level.status.name() == 'PENDING_EXPERT')}">
+                ⏳ Pending Expert
+            </span>
+
+            <span class="status-badge status-approved"
+                  th:if="${level.status != null and level.status.name() == 'APPROVED_EXPERT'}">
+                ✓ Approved Expert
+            </span>
+
+            <span class="status-badge status-approved"
+                  th:if="${level.status != null and level.status.name() == 'APPROVED'}">
+                ✓ Approved
+            </span>
+
+            <span class="status-badge status-rejected"
+                  th:if="${level.status != null and level.status.name() == 'REJECTED'}">
+                ✕ Rejected
+            </span>
+
+            <span class="status-badge status-revision"
+                  th:if="${level.status != null and level.status.name() == 'REVISION_REQUIRED'}">
+                ↻ Revision
+            </span>
+        </div>
+
+    </section>
+
+    <section class="card-loka stat-card">
+
+        <div class="stat-item">
+            <div class="stat-icon">
+                ◎
+            </div>
+
+            <div>
+                <div class="stat-label">
+                    Level Quiz
+                </div>
+
+                <div class="stat-number"
+                     th:text="${level.levelNumber}">
+                    1
+                </div>
+
+                <div class="stat-sub">
+                    Tingkat pembelajaran
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-item">
+            <div class="stat-icon">
+                ▤
+            </div>
+
+            <div>
+                <div class="stat-label">
+                    Total Soal
+                </div>
+
+                <div class="stat-number"
+                     th:text="${questions != null ? #lists.size(questions) : 0}">
+                    2
+                </div>
+
+                <div class="stat-sub">
+                    Soal
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="card-loka material-card">
+
+        <div class="section-icon">
+            📖
+        </div>
+
+        <div>
+            <h2 class="section-title">
+                Materi
+            </h2>
+
+            <p class="section-text"
+               th:text="${level.material != null and !#strings.isEmpty(level.material) ? level.material : '-'}">
+                Materi Sapaan Jawa
+            </p>
+        </div>
+
+    </section>
+
+    <section class="card-loka question-card">
+
+        <h2 class="section-title">
+            Daftar Soal
+        </h2>
+
+        <div class="empty-box"
+             th:if="${questions == null or #lists.isEmpty(questions)}">
+            Belum ada soal pada level quiz ini.
+        </div>
+
+        <div class="question-list"
+             th:if="${questions != null and !#lists.isEmpty(questions)}">
+
+            <article class="question-item"
+                     th:each="question, stat : ${questions}">
+
+                <div class="number-box"
+                     th:text="${stat.index + 1}">
+                    1
+                </div>
+
+                <div>
+                    <div class="question-text"
+                         th:text="${question.question}">
+                        Apa arti Sugeng Enjing?
+                    </div>
+
+                    <ul class="option-list">
+                        <li th:classappend="${question.correctAnswer == 'A'} ? 'correct' : ''">
+                            A.
+                            <span th:text="${question.optionA}">Selamat Pagi</span>
+                        </li>
+
+                        <li th:classappend="${question.correctAnswer == 'B'} ? 'correct' : ''">
+                            B.
+                            <span th:text="${question.optionB}">Selamat Malam</span>
+                        </li>
+
+                        <li th:classappend="${question.correctAnswer == 'C'} ? 'correct' : ''">
+                            C.
+                            <span th:text="${question.optionC}">Terima Kasih</span>
+                        </li>
+
+                        <li th:classappend="${question.correctAnswer == 'D'} ? 'correct' : ''">
+                            D.
+                            <span th:text="${question.optionD}">Sampai Jumpa</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <div class="answer-pill">
+                        Jawaban:
+                        <span th:text="${question.correctAnswer}">A</span>
+                    </div>
+                </div>
+
+                <div class="status-answer">
+                    <span>Status</span>
+                    <br>
+                    <span class="check">✓</span>
+                    Benar
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <section class="review-area">
+
+        <div class="action-row"
+             th:if="${user != null and user.role.name() == 'EXPERT'}">
+
+            <form th:action="@{/quiz/{id}/approve(id=${level.id})}"
+                  method="post">
+                <button type="submit"
+                        class="btn-action btn-approve">
+                    ✓ Approve
+                </button>
+            </form>
+
+            <form th:action="@{/quiz/{id}/reject(id=${level.id})}"
+                  method="post">
+                <button type="submit"
+                        class="btn-action btn-reject">
+                    ✕ Reject
+                </button>
+            </form>
+
+        </div>
+
+        <div class="action-row"
+             th:if="${user != null and user.role.name() == 'ADMIN'}">
+
+            <form th:action="@{/quiz/{id}/final-approve(id=${level.id})}"
+                  method="post">
+                <button type="submit"
+                        class="btn-action btn-approve">
+                    ✓ Final Approve
+                </button>
+            </form>
+
+        </div>
+
+        <div class="review-note-box"
+             th:if="${level.reviewNotes != null and !#strings.isEmpty(level.reviewNotes)}">
+            <strong>Catatan Review:</strong>
+            <p class="mb-0 mt-2"
+               th:text="${level.reviewNotes}">
+                Catatan review.
+            </p>
+        </div>
+
+        <form th:if="${user != null and user.role.name() == 'EXPERT'}"
+              th:action="@{/quiz/{id}/revision(id=${level.id})}"
+              method="post">
+
+            <label class="note-label"
+                   for="notes">
+                Catatan (opsional)
+            </label>
+
+            <textarea id="notes"
+                      name="notes"
+                      maxlength="1000"
+                      class="note-textarea"
+                      placeholder="Tulis catatan atau masukan di sini..."></textarea>
+
+            <button type="submit"
+                    class="btn-action btn-revision">
+                ↻ Minta Revisi
+            </button>
+
+        </form>
+
+    </section>
+
+</main>
+
+</body>
+</html>

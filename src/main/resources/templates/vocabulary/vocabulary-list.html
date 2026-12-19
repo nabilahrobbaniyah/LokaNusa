@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Kosakata Daerah - LokaNusa</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="icon"
+          type="image/png"
+          href="/assets/images/logo/logo-baru-lokanusa.png">
+
+    <style>
+        :root {
+            --coklat: #8b4a2f;
+            --coklat-tua: #3a241c;
+            --emas: #c99532;
+            --cream: #fff7ea;
+            --cream-2: #f5e7d2;
+            --teks: #2a1d18;
+            --muted: #746157;
+            --line: #e6d0b7;
+            --shadow: 0 18px 45px rgba(67, 43, 25, .12);
+        }
+
+        body {
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background:
+                    radial-gradient(circle at top left, rgba(201, 149, 50, .18), transparent 28%),
+                    linear-gradient(180deg, #fff7ea 0%, #f7ead8 55%, #fffaf2 100%);
+            color: var(--teks);
+            min-height: 100vh;
+        }
+
+        .page-wrap {
+            padding: 42px 0 70px;
+        }
+
+        .hero-box {
+            background:
+                    radial-gradient(circle at top right, rgba(201, 149, 50, .24), transparent 34%),
+                    linear-gradient(135deg, #fffaf3, #f3dfc4);
+            border: 1px solid var(--line);
+            border-radius: 32px;
+            padding: 34px;
+            box-shadow: var(--shadow);
+            margin-bottom: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-box::after {
+            content: "";
+            position: absolute;
+            right: -70px;
+            bottom: -70px;
+            width: 210px;
+            height: 210px;
+            border: 1px solid rgba(201, 149, 50, .45);
+            border-radius: 50%;
+        }
+
+        .eyebrow {
+            color: var(--coklat);
+            font-weight: 900;
+            font-size: .78rem;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+
+        .hero-title {
+            font-weight: 900;
+            letter-spacing: -.05em;
+            font-size: clamp(2rem, 4vw, 3.35rem);
+            margin: 8px 0 10px;
+        }
+
+        .hero-desc {
+            color: var(--muted);
+            font-weight: 600;
+            max-width: 740px;
+            margin-bottom: 0;
+        }
+
+        .stat-box {
+            background: rgba(255, 250, 243, .82);
+            border: 1px solid rgba(230, 208, 183, .9);
+            border-radius: 22px;
+            padding: 18px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1.6fr .75fr;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .hero-left {
+            max-width: 760px;
+        }
+
+        .hero-actions {
+            margin-top: 22px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-add-vocab {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: fit-content;
+            min-width: 190px;
+            height: 46px;
+            padding: 0 22px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--coklat), #6f3525);
+            color: white !important;
+            text-decoration: none;
+            font-weight: 900;
+            box-shadow: 0 12px 24px rgba(139, 74, 47, .22);
+        }
+
+        .btn-add-vocab:hover {
+            background: linear-gradient(135deg, #6f3525, var(--coklat-tua));
+            color: white !important;
+            transform: translateY(-1px);
+        }
+
+        .hero-stat-wrap {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .stat-box {
+            width: min(100%, 360px);
+        }
+
+        @media (max-width: 900px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-stat-wrap {
+                justify-content: flex-start;
+            }
+
+            .btn-add-vocab {
+                width: 100%;
+            }
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--coklat);
+            line-height: 1;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-weight: 800;
+            margin-top: 6px;
+            font-size: .9rem;
+        }
+
+        .filter-card {
+            background: rgba(255, 250, 243, .92);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            padding: 18px;
+            box-shadow: 0 14px 34px rgba(67, 43, 25, .08);
+            margin-bottom: 28px;
+        }
+
+        .search-input {
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            padding: 13px 18px;
+            background: #fffdf8;
+            font-weight: 600;
+        }
+
+        .search-input:focus {
+            border-color: var(--emas);
+            box-shadow: 0 0 0 .2rem rgba(201, 149, 50, .16);
+        }
+
+        .btn-lok {
+            background: linear-gradient(135deg, var(--coklat), #6f3525);
+            border: none;
+            color: white !important;
+            font-weight: 800;
+            border-radius: 999px;
+            padding: 11px 20px;
+            text-decoration: none;
+            box-shadow: 0 12px 24px rgba(139, 74, 47, .22);
+        }
+
+        .btn-lok:hover {
+            background: linear-gradient(135deg, #6f3525, var(--coklat-tua));
+            color: white !important;
+        }
+
+        .btn-lok-outline {
+            border: 1px solid var(--coklat);
+            color: var(--coklat) !important;
+            background: transparent;
+            font-weight: 800;
+            border-radius: 999px;
+            padding: 9px 16px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-lok-outline:hover {
+            background: var(--coklat);
+            color: white !important;
+        }
+
+        .vocab-card {
+            background: linear-gradient(180deg, #fffaf3, #fff6eb);
+            border: 1px solid rgba(230, 208, 183, .95);
+            border-radius: 26px;
+            height: 100%;
+            box-shadow: 0 18px 42px rgba(67, 43, 25, .10);
+            transition: .18s ease;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .vocab-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 24px 54px rgba(67, 43, 25, .16);
+        }
+
+        .vocab-card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--coklat), var(--emas), var(--coklat-tua));
+        }
+
+        .vocab-body {
+            padding: 24px;
+        }
+
+        .vocab-top {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            margin-bottom: 18px;
+        }
+
+        .vocab-avatar {
+            min-width: 56px;
+            width: 56px;
+            height: 56px;
+            border-radius: 20px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, var(--coklat-tua), var(--coklat), var(--emas));
+            color: white;
+            font-size: 1.35rem;
+            font-weight: 900;
+            box-shadow: 0 14px 26px rgba(139, 74, 47, .22);
+        }
+
+        .vocab-word {
+            font-size: 1.45rem;
+            font-weight: 900;
+            letter-spacing: -.03em;
+            margin: 0;
+        }
+
+        .vocab-meaning {
+            color: var(--muted);
+            font-size: 1.04rem;
+            font-weight: 700;
+            margin-top: 5px;
+            margin-bottom: 0;
+        }
+
+        .culture-box {
+            background: rgba(245, 231, 210, .62);
+            border: 1px solid rgba(230, 208, 183, .92);
+            border-radius: 20px;
+            padding: 14px 16px;
+            margin: 18px 0;
+        }
+
+        .culture-label {
+            font-size: .78rem;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            font-weight: 900;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .culture-link {
+            color: var(--coklat);
+            font-weight: 900;
+            text-decoration: none;
+        }
+
+        .culture-link:hover {
+            text-decoration: underline;
+        }
+
+        .audio-box {
+            background: #fffdf8;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 10px 12px;
+            margin-bottom: 16px;
+        }
+
+        .audio-box audio {
+            width: 100%;
+            height: 36px;
+        }
+
+        .empty-box {
+            background: #fffaf3;
+            border: 1px dashed var(--line);
+            border-radius: 24px;
+            padding: 36px;
+            text-align: center;
+            color: var(--muted);
+            font-weight: 800;
+            box-shadow: 0 14px 34px rgba(67, 43, 25, .06);
+        }
+
+        .empty-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 16px;
+            border-radius: 24px;
+            display: grid;
+            place-items: center;
+            background: #f1dfc7;
+            color: var(--coklat);
+            font-size: 2rem;
+            font-weight: 900;
+        }
+
+        @media (max-width: 768px) {
+            .page-wrap {
+                padding-top: 26px;
+            }
+
+            .hero-box {
+                padding: 26px;
+                border-radius: 26px;
+            }
+
+            .filter-card {
+                border-radius: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}">
+</div>
+
+<main class="container page-wrap">
+
+    <section class="hero-box">
+
+        <div class="hero-content">
+
+            <div class="hero-left">
+
+                <div class="eyebrow">
+                    Kamus Budaya
+                </div>
+
+                <h1 class="hero-title">
+                    Kosakata Daerah Nusantara
+                </h1>
+
+                <p class="hero-desc">
+                    Pelajari arti kata dari berbagai bahasa daerah yang terhubung dengan budaya,
+                    tradisi, dan cerita lokal Indonesia.
+                </p>
+
+                <div class="hero-actions"
+                     th:if="${user != null and (user.role.name() == 'EXPERT' or user.role.name() == 'CONTRIBUTOR')}">
+
+                    <a href="/vocabularies/create"
+                       class="btn-add-vocab">
+                        + Tambah Kosakata
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="hero-stat-wrap">
+
+                <div class="stat-box">
+
+                    <div class="stat-number"
+                         th:text="${vocabularies.size()}">
+                        0
+                    </div>
+
+                    <div class="stat-label">
+                        Kosakata Tersedia
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <form method="get"
+          action="/vocabularies"
+          class="filter-card">
+
+        <div class="row g-3 align-items-center">
+
+            <div class="col-lg-9">
+
+                <input type="text"
+                       name="keyword"
+                       class="form-control search-input"
+                       placeholder="Cari kosakata, arti, atau budaya terkait..."
+                       th:value="${keyword}">
+
+            </div>
+
+            <div class="col-lg-3 d-grid">
+
+                <button type="submit"
+                        class="btn-lok">
+                    Cari Kosakata
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+    <div class="empty-box"
+         th:if="${vocabularies.isEmpty()}">
+
+        <div class="empty-icon">
+            LN
+        </div>
+
+        Tidak ada kosakata yang ditemukan.
+
+    </div>
+
+    <div class="row g-4"
+         th:if="${!vocabularies.isEmpty()}">
+
+        <div class="col-md-6 col-xl-4"
+             th:each="vocab : ${vocabularies}">
+
+            <article class="vocab-card">
+
+                <div class="vocab-body">
+
+                    <div class="vocab-top">
+
+                        <div class="vocab-avatar"
+                             th:text="${#strings.substring(vocab.word, 0, 1)}">
+                            A
+                        </div>
+
+                        <div>
+
+                            <h3 class="vocab-word"
+                                th:text="${vocab.word}">
+                                Piyambak
+                            </h3>
+
+                            <p class="vocab-meaning"
+                               th:text="${vocab.meaning}">
+                                Saya
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="culture-box"
+                         th:if="${vocab.culture != null}">
+
+                        <div class="culture-label">
+                            Budaya Terkait
+                        </div>
+
+                        <a class="culture-link"
+                           th:href="@{/cultures/{id}(id=${vocab.culture.id})}"
+                           th:text="${vocab.culture.title}">
+                            Wayang Kulit
+                        </a>
+
+                    </div>
+
+                    <div class="audio-box"
+                         th:if="${vocab.audioPath != null and !vocab.audioPath.isEmpty()}">
+
+                        <audio controls>
+
+                            <source th:src="${vocab.audioPath}">
+
+                            Browser Anda tidak mendukung audio.
+
+                        </audio>
+
+                    </div>
+
+                    <a class="btn-lok-outline w-100"
+                       th:href="@{/vocabularies/{id}(id=${vocab.id})}">
+
+                        Lihat Detail
+
+                    </a>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

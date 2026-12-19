@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Forum Komunitas - LokaNusa</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        .page-wrap {
+            padding: 42px 0 70px;
+        }
+
+        .forum-hero {
+            background:
+                    radial-gradient(circle at top right, rgba(201, 149, 50, .24), transparent 35%),
+                    linear-gradient(135deg, #fffaf3, #f2dec2);
+            border: 1px solid var(--line);
+            border-radius: 34px;
+            padding: 34px;
+            box-shadow: var(--shadow);
+            margin-bottom: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .forum-hero::after {
+            content: "";
+            position: absolute;
+            right: -80px;
+            bottom: -80px;
+            width: 230px;
+            height: 230px;
+            border: 1px solid rgba(201, 149, 50, .45);
+            border-radius: 50%;
+        }
+
+        .eyebrow {
+            color: var(--coklat);
+            font-weight: 900;
+            font-size: .78rem;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+
+        .hero-title {
+            font-weight: 900;
+            letter-spacing: -.05em;
+            font-size: clamp(2rem, 4vw, 3.3rem);
+            margin: 8px 0 10px;
+        }
+
+        .hero-desc {
+            color: var(--muted);
+            font-weight: 600;
+            max-width: 720px;
+            margin-bottom: 0;
+        }
+
+        .btn-lok {
+            background: linear-gradient(135deg, var(--coklat), #6f3525);
+            border: none;
+            color: white !important;
+            font-weight: 800;
+            border-radius: 999px;
+            padding: 11px 18px;
+            text-decoration: none;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 12px 24px rgba(139, 74, 47, .22);
+        }
+
+        .btn-lok:hover {
+            background: linear-gradient(135deg, #6f3525, var(--coklat-tua));
+            color: white !important;
+        }
+
+        .btn-lok-outline {
+            border: 1px solid var(--coklat);
+            color: var(--coklat) !important;
+            background: transparent;
+            font-weight: 800;
+            border-radius: 999px;
+            padding: 10px 16px;
+            text-decoration: none;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-lok-outline:hover {
+            background: var(--coklat);
+            color: white !important;
+        }
+
+        .side-card {
+            background: rgba(255, 250, 243, .92);
+            border: 1px solid var(--line);
+            border-radius: 26px;
+            padding: 22px;
+            box-shadow: 0 16px 38px rgba(67, 43, 25, .09);
+            position: sticky;
+            top: 98px;
+        }
+
+        .side-title {
+            font-weight: 900;
+            letter-spacing: -.03em;
+            margin-bottom: 14px;
+        }
+
+        .side-desc {
+            color: var(--muted);
+            font-weight: 600;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .post-card {
+            background: linear-gradient(180deg, #fffaf3, #fff6eb);
+            border: 1px solid rgba(230, 208, 183, .95);
+            border-radius: 28px;
+            box-shadow: 0 18px 42px rgba(67, 43, 25, .10);
+            margin-bottom: 22px;
+            overflow: hidden;
+            position: relative;
+            transition: .18s ease;
+        }
+
+        .post-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 24px 54px rgba(67, 43, 25, .15);
+        }
+
+        .post-card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--coklat), var(--emas), var(--coklat-tua));
+        }
+
+        .post-body {
+            padding: 26px;
+        }
+
+        .avatar-sm {
+            width: 48px;
+            min-width: 48px;
+            height: 48px;
+            border-radius: 17px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, var(--coklat-tua), var(--coklat), var(--emas));
+            color: white;
+            font-weight: 900;
+            box-shadow: 0 12px 24px rgba(139, 74, 47, .2);
+        }
+
+        .post-author {
+            font-weight: 900;
+            color: var(--teks);
+        }
+
+        .post-date {
+            color: var(--muted);
+            font-size: .86rem;
+            font-weight: 600;
+        }
+
+        .tag-pill {
+            display: inline-flex;
+            background: #f1dfc7;
+            color: var(--coklat-tua);
+            border-radius: 999px;
+            padding: 6px 10px;
+            font-size: .76rem;
+            font-weight: 900;
+            margin-right: 5px;
+            margin-top: 8px;
+        }
+
+        .expert-pill {
+            background: #ece7ff;
+            color: #5c43b5;
+        }
+
+        .post-title {
+            font-weight: 900;
+            letter-spacing: -.035em;
+            margin-top: 18px;
+            margin-bottom: 10px;
+        }
+
+        .post-content {
+            color: #6a574c;
+            line-height: 1.65;
+            font-weight: 600;
+            margin-bottom: 0;
+        }
+
+        .post-img {
+            width: 100%;
+            max-height: 320px;
+            object-fit: cover;
+            border-radius: 22px;
+            margin-top: 18px;
+            border: 1px solid var(--line);
+        }
+
+        .post-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .count-pill {
+            background: #fffdf8;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 9px 13px;
+            color: var(--muted);
+            font-weight: 900;
+        }
+
+        .empty-box {
+            background: #fffaf3;
+            border: 1px dashed var(--line);
+            border-radius: 24px;
+            padding: 36px;
+            text-align: center;
+            color: var(--muted);
+            font-weight: 800;
+            box-shadow: 0 14px 34px rgba(67, 43, 25, .06);
+        }
+
+        .empty-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 16px;
+            border-radius: 24px;
+            display: grid;
+            place-items: center;
+            background: #f1dfc7;
+            color: var(--coklat);
+            font-size: 2rem;
+            font-weight: 900;
+        }
+
+        @media (max-width: 991px) {
+            .side-card {
+                position: static;
+                margin-bottom: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container page-wrap">
+
+    <section class="forum-hero">
+
+        <div class="row align-items-center g-4">
+
+            <div class="col-lg-8">
+
+                <div class="eyebrow">
+                    Forum Komunitas
+                </div>
+
+                <h1 class="hero-title">
+                    Ruang Diskusi Budaya
+                </h1>
+
+                <p class="hero-desc">
+                    Bagikan pendapat, tanya jawab, dan diskusikan tradisi, bahasa, serta budaya Nusantara bersama komunitas LokaNusa.
+                </p>
+
+            </div>
+
+            <div class="col-lg-4 text-lg-end">
+
+                <a href="/forum/create"
+                   class="btn-lok">
+                    + Buat Postingan
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="row g-4">
+
+        <div class="col-lg-3">
+
+            <aside class="side-card">
+
+                <h5 class="side-title">
+                    Menu Forum
+                </h5>
+
+                <p class="side-desc">
+                    Temukan diskusi budaya, bahasa daerah, sejarah, dan pengalaman komunitas.
+                </p>
+
+                <div class="d-grid gap-2">
+
+                    <a href="/forum"
+                       class="btn-lok-outline">
+                        Semua Diskusi
+                    </a>
+
+                    <a href="/forum/create"
+                       class="btn-lok">
+                        Buat Postingan
+                    </a>
+
+                    <a href="/forum/expert-posts"
+                       class="btn-lok-outline">
+                        Post Ahli Bahasa
+                    </a>
+
+                    <a th:if="${user != null and user.role.name() == 'ADMIN'}"
+                       href="/forum/admin"
+                       class="btn-lok-outline">
+                        Admin Forum
+                    </a>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+        <div class="col-lg-9">
+
+            <div class="empty-box"
+                 th:if="${#lists.isEmpty(posts)}">
+
+                <div class="empty-icon">
+                    💬
+                </div>
+
+                Belum ada postingan forum.
+
+            </div>
+
+            <article class="post-card"
+                     th:each="post : ${posts}">
+
+                <div class="post-body">
+
+                    <div class="d-flex justify-content-between gap-3 flex-wrap">
+
+                        <div class="d-flex gap-3">
+
+                            <div class="avatar-sm"
+                                 th:text="${post.user != null ? #strings.substring(post.user.username, 0, 1) : 'U'}">
+                                U
+                            </div>
+
+                            <div>
+
+                                <div class="post-author"
+                                     th:text="${post.user != null ? post.user.username : 'Unknown'}">
+                                    User
+                                </div>
+
+                                <div class="post-date"
+                                     th:text="${post.createdAt}">
+                                    Tanggal
+                                </div>
+
+                                <span class="tag-pill"
+                                      th:if="${post.category != null}"
+                                      th:text="${post.category.name}">
+                                    Kategori
+                                </span>
+
+                                <span class="tag-pill"
+                                      th:if="${post.category == null}">
+                                    Umum
+                                </span>
+
+                                <span th:if="${post.user != null and post.user.role.name() == 'EXPERT'}"
+                                      class="tag-pill expert-pill">
+                                    ⭐ Ahli Bahasa
+                                </span>
+
+                                <span th:if="${post.user != null and post.user.specialization != null}"
+                                      class="tag-pill"
+                                      th:text="${post.user.specialization}">
+                                    Spesialisasi
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <h3 class="post-title"
+                        th:text="${post.title}">
+                        Judul Postingan
+                    </h3>
+
+                    <p class="post-content"
+                       th:text="${post.content}">
+                        Isi postingan.
+                    </p>
+
+                    <img class="post-img"
+                         th:if="${post.imagePath != null and !post.imagePath.isEmpty()}"
+                         th:src="${post.imagePath}"
+                         th:alt="${post.title}">
+
+                    <div class="post-actions">
+
+                        <a th:href="@{/forum/post/{id}(id=${post.id})}"
+                           class="btn-lok-outline">
+                            Lihat Diskusi
+                        </a>
+
+                        <form th:action="@{/forum/post/{id}/like(id=${post.id})}"
+                              method="post"
+                              class="d-inline">
+
+                            <button type="submit"
+                                    class="btn-lok-outline">
+                                ❤️
+                                <span th:text="${post.likesCount}">
+                                    0
+                                </span>
+                            </button>
+
+                        </form>
+
+                        <span class="count-pill">
+                            💬
+                            <span th:text="${post.commentsCount}">
+                                0
+                            </span>
+                            Komentar
+                        </span>
+
+                        <form th:action="@{/forum/admin/delete/{id}(id=${post.id})}"
+                              method="post"
+                              class="d-inline"
+                              th:if="${user != null and user.role.name() == 'ADMIN'}">
+
+                            <button type="submit"
+                                    class="btn btn-sm btn-danger rounded-pill"
+                                    onclick="return confirm('Hapus postingan ini?');">
+                                Hapus
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

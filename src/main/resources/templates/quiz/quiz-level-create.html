@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Tambah Quiz - LokaNusa</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="icon"
+          type="image/png"
+          href="/assets/images/logo/logo-baru-lokanusa.png">
+
+    <style>
+        :root {
+            --coklat: #8b4a2f;
+            --coklat-tua: #3a241c;
+            --emas: #c99532;
+            --cream: #fff7ea;
+            --teks: #2a1d18;
+            --muted: #6f625a;
+            --line: #e6d0b7;
+            --shadow: 0 18px 45px rgba(67, 43, 25, .10);
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background:
+                    radial-gradient(circle at top left, rgba(201, 149, 50, .10), transparent 28%),
+                    linear-gradient(180deg, #fff8ee 0%, #fffdf7 48%, #fff8ee 100%);
+            color: var(--teks);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            left: -140px;
+            top: 170px;
+            width: 380px;
+            height: 500px;
+            background: url("/assets/images/ui/mandala-kiri.png") no-repeat left center;
+            background-size: contain;
+            opacity: .28;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            right: -110px;
+            bottom: 80px;
+            width: 420px;
+            height: 420px;
+            background: url("/assets/images/ui/mandala-kanan.png") no-repeat right center;
+            background-size: contain;
+            opacity: .24;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .lok-menu a[href="/quiz"] {
+            color: var(--coklat) !important;
+            border-bottom: 3px solid var(--coklat);
+            border-radius: 0 !important;
+        }
+
+        .create-page {
+            width: min(1250px, calc(100% - 44px));
+            margin: 32px auto 80px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 46px;
+            padding: 0 24px;
+            border-radius: 999px;
+            border: 1px solid #c7aa8d;
+            background: rgba(255, 255, 255, .62);
+            color: var(--coklat);
+            font-weight: 900;
+            text-decoration: none;
+            margin-bottom: 28px;
+        }
+
+        .back-btn:hover {
+            background: #fff7ea;
+            color: var(--coklat-tua);
+        }
+
+        .create-shell {
+            width: min(980px, 100%);
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(230, 208, 183, .88);
+            background: rgba(255, 252, 246, .92);
+            box-shadow: var(--shadow);
+        }
+
+        .side-panel {
+            position: relative;
+            overflow: hidden;
+            min-height: 610px;
+            background:
+                    linear-gradient(180deg, rgba(255, 246, 232, .96), rgba(248, 225, 190, .82));
+            padding: 80px 48px 42px;
+        }
+
+        .side-panel::before {
+            content: "";
+            position: absolute;
+            top: -120px;
+            left: -92px;
+            width: 360px;
+            height: 360px;
+            background: url("/assets/images/ui/garis-melingkar.png") no-repeat left top;
+            background-size: contain;
+            opacity: .42;
+            pointer-events: none;
+        }
+
+        .side-panel::after {
+            content: "";
+            position: absolute;
+            left: 24px;
+            right: 24px;
+            bottom: 46px;
+            height: 230px;
+            background: url("/assets/images/ui/rumah-tradisional.png") no-repeat center bottom;
+            background-size: contain;
+            pointer-events: none;
+        }
+
+        .side-cloud {
+            position: absolute;
+            right: 24px;
+            top: 250px;
+            width: 130px;
+            height: 70px;
+            background: url("/assets/images/ui/awan-garis.png") no-repeat center;
+            background-size: contain;
+            opacity: .52;
+        }
+
+        .side-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .script-title {
+            display: block;
+            font-family: Georgia, "Times New Roman", serif;
+            font-style: italic;
+            color: var(--emas);
+            font-size: 2rem;
+            line-height: 1;
+            margin-bottom: 2px;
+        }
+
+        .side-title {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 2.35rem;
+            font-weight: 800;
+            letter-spacing: -.045em;
+            color: var(--coklat-tua);
+            margin-bottom: 18px;
+            line-height: 1.05;
+        }
+
+        .side-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--emas);
+            margin-bottom: 30px;
+        }
+
+        .side-divider::before {
+            content: "";
+            width: 78px;
+            height: 1px;
+            background: var(--emas);
+            opacity: .85;
+        }
+
+        .side-desc {
+            color: #5a4b43;
+            font-size: .98rem;
+            line-height: 1.8;
+            font-weight: 600;
+            max-width: 230px;
+        }
+
+        .form-panel {
+            position: relative;
+            background: rgba(255, 255, 255, .86);
+            padding: 56px 48px 40px;
+        }
+
+        .form-panel::after {
+            content: "";
+            position: absolute;
+            right: 42px;
+            top: 36px;
+            width: 130px;
+            height: 60px;
+            background: url("/assets/images/ui/awan-garis.png") no-repeat center;
+            background-size: contain;
+            opacity: .18;
+            pointer-events: none;
+        }
+
+        .form-head {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 34px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .form-head-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--coklat), #a55a19);
+            color: white;
+            display: grid;
+            place-items: center;
+            font-size: 1.45rem;
+            font-weight: 900;
+            box-shadow: 0 12px 24px rgba(139, 74, 47, .18);
+        }
+
+        .form-title {
+            font-size: 1.75rem;
+            font-weight: 950;
+            letter-spacing: -.04em;
+            color: var(--coklat-tua);
+            margin: 0 0 4px;
+        }
+
+        .form-subtitle {
+            color: var(--muted);
+            font-size: .94rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .form-list {
+            display: grid;
+            gap: 24px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .field-group {
+            display: grid;
+            gap: 8px;
+        }
+
+        .field-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #3d2d25;
+            font-size: .96rem;
+            font-weight: 950;
+        }
+
+        .label-icon {
+            width: 20px;
+            display: inline-flex;
+            justify-content: center;
+            color: var(--coklat);
+        }
+
+        .form-control-loka {
+            width: 100%;
+            min-height: 46px;
+            border-radius: 10px;
+            border: 1px solid rgba(190, 180, 170, .72);
+            background: rgba(255, 255, 255, .70);
+            color: #38312d;
+            padding: 10px 15px;
+            font-size: .96rem;
+            font-weight: 600;
+            outline: none;
+            transition: .18s ease;
+        }
+
+        .form-control-loka::placeholder {
+            color: #8a817b;
+            font-weight: 500;
+        }
+
+        .form-control-loka:focus {
+            border-color: var(--coklat);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(139, 74, 47, .10);
+        }
+
+        textarea.form-control-loka {
+            min-height: 130px;
+            resize: vertical;
+        }
+
+        .char-count {
+            text-align: right;
+            color: #7d726c;
+            font-size: .82rem;
+            font-weight: 700;
+            margin-top: -32px;
+            padding-right: 14px;
+            position: relative;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .form-divider {
+            border: none;
+            border-top: 1px solid rgba(230, 208, 183, .85);
+            margin: 4px 0 0;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            margin-top: 24px;
+        }
+
+        .btn-cancel,
+        .btn-save {
+            min-height: 52px;
+            border-radius: 999px;
+            padding: 0 34px;
+            font-weight: 950;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-cancel {
+            border: 1px solid #b99b7d;
+            color: var(--coklat);
+            background: rgba(255, 255, 255, .64);
+        }
+
+        .btn-cancel:hover {
+            color: var(--coklat-tua);
+            background: #fff7ea;
+        }
+
+        .btn-save {
+            border: none;
+            min-width: 150px;
+            background: linear-gradient(135deg, #a85a15, var(--coklat));
+            color: white;
+            box-shadow: 0 14px 28px rgba(139, 74, 47, .22);
+        }
+
+        .btn-save:hover {
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 980px) {
+            .create-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .side-panel {
+                min-height: 320px;
+                padding: 48px 34px;
+            }
+
+            .side-panel::after {
+                left: auto;
+                right: 20px;
+                width: 270px;
+                height: 190px;
+                opacity: .9;
+            }
+
+            .side-desc {
+                max-width: 430px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .create-page {
+                width: min(100%, calc(100% - 22px));
+                margin-top: 24px;
+            }
+
+            .form-panel {
+                padding: 34px 20px 28px;
+            }
+
+            .side-panel {
+                padding: 36px 24px;
+            }
+
+            .button-row {
+                flex-direction: column;
+            }
+
+            .btn-cancel,
+            .btn-save {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="create-page">
+
+    <a href="/quiz"
+       class="back-btn">
+        ← Kembali ke Quiz
+    </a>
+
+    <section class="create-shell">
+
+        <aside class="side-panel">
+            <div class="side-cloud"></div>
+
+            <div class="side-content">
+                <span class="script-title">
+                    Tambah
+                </span>
+
+                <h1 class="side-title">
+                    Quiz
+                </h1>
+
+                <div class="side-divider">
+                    ✦
+                </div>
+
+                <p class="side-desc">
+                    Buat level quiz baru untuk memperkaya pengalaman belajar
+                    budaya bersama LokaNusa.
+                </p>
+            </div>
+        </aside>
+
+        <section class="form-panel">
+
+            <div class="form-head">
+                <div class="form-head-icon">
+                    +
+                </div>
+
+                <div>
+                    <h2 class="form-title">
+                        Tambah Quiz
+                    </h2>
+
+                    <p class="form-subtitle">
+                        Lengkapi informasi level quiz baru di bawah ini.
+                    </p>
+                </div>
+            </div>
+
+            <form th:action="@{/quiz/levels/create}"
+                  th:object="${quizLevel}"
+                  method="post">
+
+                <div class="form-list">
+
+                    <div class="field-group">
+                        <label class="field-label">
+                            <span class="label-icon">#</span>
+                            Nomor Level
+                        </label>
+
+                        <input type="number"
+                               th:field="*{levelNumber}"
+                               class="form-control-loka"
+                               min="1"
+                               placeholder="Contoh: 1"
+                               required>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">
+                            <span class="label-icon">📖</span>
+                            Judul Level
+                        </label>
+
+                        <input type="text"
+                               th:field="*{title}"
+                               class="form-control-loka"
+                               placeholder="Contoh: Dasar Budaya Indonesia"
+                               required>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">
+                            <span class="label-icon">▰</span>
+                            Kategori
+                        </label>
+
+                        <select th:field="*{category.id}"
+                                class="form-control-loka"
+                                required>
+
+                            <option value="">
+                                Pilih Kategori
+                            </option>
+
+                            <option th:each="category : ${categories}"
+                                    th:value="${category.id}"
+                                    th:text="${category.name}">
+                                Bahasa Daerah
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">
+                            <span class="label-icon">▤</span>
+                            Deskripsi
+                        </label>
+
+                        <textarea th:field="*{description}"
+                                  id="descriptionInput"
+                                  maxlength="500"
+                                  class="form-control-loka"
+                                  placeholder="Tulis deskripsi level quiz..."
+                                  required></textarea>
+
+                        <div class="char-count">
+                            <span id="charCount">0</span> / 500
+                        </div>
+                    </div>
+
+                    <hr class="form-divider">
+
+                    <div class="button-row">
+                        <a href="/quiz"
+                           class="btn-cancel">
+                            Batal
+                        </a>
+
+                        <button type="submit"
+                                class="btn-save">
+                            ▣ Simpan
+                        </button>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </section>
+
+</main>
+
+<script>
+    const descriptionInput =
+        document.getElementById("descriptionInput");
+
+    const charCount =
+        document.getElementById("charCount");
+
+    if (descriptionInput && charCount) {
+        charCount.textContent =
+            descriptionInput.value.length;
+
+        descriptionInput.addEventListener("input", function () {
+            charCount.textContent =
+                descriptionInput.value.length;
+        });
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Edit Quiz</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}">
+</div>
+
+<div class="container py-5">
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body">
+
+            <h2 class="mb-4">
+                Edit Quiz
+            </h2>
+
+            <form th:action="@{/quiz/levels/{id}/edit(id=${quizLevel.id})}"
+                  method="post">
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Judul Quiz
+                    </label>
+
+                    <input type="text"
+                           class="form-control"
+                           name="title"
+                           th:value="${quizLevel.title}"
+                           required>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Kategori
+                    </label>
+
+                    <select class="form-select"
+                            name="category.id"
+                            required>
+
+                        <option value="">
+                            Pilih Kategori
+                        </option>
+
+                        <option th:each="category : ${categories}"
+                                th:value="${category.id}"
+                                th:text="${category.name}"
+                                th:selected="${quizLevel.category != null and quizLevel.category.id == category.id}">
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Level
+                    </label>
+
+                    <input type="number"
+                           class="form-control"
+                           name="levelNumber"
+                           th:value="${quizLevel.levelNumber}"
+                           required>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Deskripsi
+                    </label>
+
+                    <textarea class="form-control"
+                              rows="3"
+                              name="description"
+                              required
+                              th:text="${quizLevel.description}">
+                    </textarea>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <label class="form-label">
+                        Materi
+                    </label>
+
+                    <textarea class="form-control"
+                              rows="10"
+                              name="material"
+                              required
+                              th:text="${quizLevel.material}">
+                    </textarea>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    Simpan Perubahan
+
+                </button>
+
+                <a th:href="@{/quiz/levels/{id}/detail(id=${quizLevel.id})}"
+                   class="btn btn-secondary">
+
+                    Batal
+
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
